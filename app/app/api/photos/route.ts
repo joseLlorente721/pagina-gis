@@ -1,11 +1,21 @@
 import { access, readdir } from "fs/promises";
 import path from "path";
 import { loadBotPhotos } from "../../../lib/bot/photo-client";
+import listed from "../../../lib/photo-list.json";
 
 const extensions = new Set([".jpg", ".jpeg", ".png", ".webp"]);
 
+export const dynamic = "force-dynamic";
+
 export async function GET() {
   const photos = await localPhotos();
+  const baked: string[] = listed.photos;
+  for (const photo of baked) {
+    if (!photos.includes(photo)) photos.push(photo);
+  }
+  if (process.env.NETLIFY === "true" && !process.env.BOT_URL) {
+    return Response.json({ photos });
+  }
   try {
     photos.push(...(await loadBotPhotos()));
   } catch {

@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { addOpened, claimOpened, readOpened } from "../../../lib/opened-store";
 
+export const dynamic = "force-dynamic";
+
 export async function GET() {
   const book = await readOpened();
   return NextResponse.json(book);

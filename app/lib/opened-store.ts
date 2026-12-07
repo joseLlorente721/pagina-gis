@@ -1,3 +1,4 @@
+import { getStore } from "@netlify/blobs";
 import { mkdir, readFile, writeFile } from "fs/promises";
 import path from "path";
 
@@ -7,6 +8,14 @@ export interface OpenedBook {
 }
 
 const file = path.join(process.cwd(), "data", "opened.json");
+
+function onNetlify() {
+  return process.env.NETLIFY === "true";
+}
+
+function openedStore() {
+  return getStore({ name: "opened", consistency: "strong" });
+}
 
 let chain: Promise<unknown> = Promise.resolve();
 
@@ -25,18 +34,30 @@ function cleanId(value: unknown) {
   return /^[\w-]{1,64}$/.test(id) ? id : "";
 }
 
+function parseBook(data: Partial<OpenedBook> | null): OpenedBook {
+  if (!data) return { generation: 1, ids: [] };
+  const ids = Array.isArray(data.ids) ? data.ids.map(cleanId).filter(Boolean) : [];
+  return { generation: Number(data.generation) || 1, ids: [...new Set(ids)] };
+}
+
 async function load(): Promise<OpenedBook> {
+  if (onNetlify()) {
+    const data = await openedStore().get("book", { type: "json" });
+    return parseBook(data as Partial<OpenedBook> | null);
+  }
   try {
     const raw = await readFile(file, "utf8");
-    const data = JSON.parse(raw) as Partial<OpenedBook>;
-    const ids = Array.isArray(data.ids) ? data.ids.map(cleanId).filter(Boolean) : [];
-    return { generation: Number(data.generation) || 1, ids: [...new Set(ids)] };
+    return parseBook(JSON.parse(raw) as Partial<OpenedBook>);
   } catch {
     return { generation: 1, ids: [] };
   }
 }
 
 async function save(book: OpenedBook) {
+  if (onNetlify()) {
+    await openedStore().setJSON("book", book);
+    return;
+  }
   await mkdir(path.dirname(file), { recursive: true });
   await writeFile(file, JSON.stringify(book), "utf8");
 }
