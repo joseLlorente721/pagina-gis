@@ -1,0 +1,194 @@
+import type { GiftContent } from "./types";
+
+// This is the file to edit. The tree, the colors, and the movement live elsewhere.
+//
+// herName   What the page calls her. Leave "" and the page says "ti".
+// yourName  How the last line is signed.
+//
+// A real photo: save it as public/images/us.jpg.
+// It replaces the empty gold frame. Square-ish photos look best.
+//
+// Rewrite any sentence that does not sound like you. She will read all of it.
+// {her} and {you} are replaced with the names above.
+
+export const tree: GiftContent = {
+  herName: "",
+  yourName: "Jose",
+  pageTitle: "Navidad",
+  lede: "Gira el árbol. La estrella espera al final.",
+  hint: "Arrástralo para girarlo. Las flechas pasan a la siguiente bola.",
+  noun: "bola",
+  sceneLabel: "Un árbol de Navidad. Arrástralo para girarlo.",
+  finaleNote: "La estrella está encendida. Es la última.",
+  waiting: "La estrella sigue esperando.",
+
+  welcome: {
+    kicker: "Navidad",
+    title: "Elige una bola",
+    paragraphs: [
+      "Todas son para ti. Una carta, una pregunta, una foto, unas cuantas cosas pequeñas, y una estrella que no va primero.",
+      "Arrastra el árbol para girarlo. Las bolas están colgadas alrededor. Toca la que queda al frente, o usa las flechas.",
+    ],
+  },
+
+  // Order is the path the arrows follow: up the tree, then the star.
+  ornaments: [
+    {
+      id: "letter",
+      label: "Una carta",
+      color: "ruby",
+      kind: "letter",
+      title: "Una carta",
+      paragraphs: [
+        "Si pudiera regalarte algo que no se agotara, te regalaría la certeza de lo especial que eres.",
+        "Me gusta que existas, que tengas tu propia manera de ver el mundo, tus ocurrencias, tus gestos y esas pequeñas cosas que quizás ni siquiera notas, pero que hacen que seas tú.",
+        "Ojalá pudieras verte alguna vez desde mis ojos, aunque fuera por un instante. Quizás entonces entenderías por qué me pareces alguien tan maravillosa.",
+        "Hoy mi regalo son estas palabras, pero lo que realmente quiero regalarte es un recordatorio: eres la persona que quiero llenar de muchísimo amor el resto de mis días. ❤️",
+      ],
+    },
+    {
+      id: "things",
+      label: "Cosas pequeñas",
+      color: "blush",
+      kind: "reveal",
+      kicker: "De una en una",
+      title: "Cosas pequeñas",
+      intro: "No las razones grandes. Las que noto en los días normales.",
+      items: [
+        "Haces que un cuarto se sienta como si ya hubiéramos decidido quedarnos.",
+        "Me gusta el silencio que te da cuando estás feliz, no solo cuando estás pensando.",
+        "Te acuerdas de cosas pequeñas que olvidé haberte contado.",
+        "No hacer nada contigo es lo más fácil que hago.",
+        "Eres valiente de una forma que no se anuncia.",
+        "Te busco en un cuarto antes de buscar a nadie más.",
+        "Eres mi persona favorita para no tener planes.",
+      ],
+    },
+    {
+      id: "question",
+      label: "Una pregunta",
+      color: "gold",
+      kind: "questions",
+      kicker: "Te toca",
+      title: "Dos preguntas",
+      note: "Lo que escribas se queda en este teléfono, en este navegador. No puedo verlo a menos que me lo enseñes.",
+      questions: [
+        {
+          id: "winter",
+          prompt: "¿Qué es algo pequeño que quieres que hagamos este invierno?",
+          placeholder: "Una calle, una comida, una película mala, una caminata larga…",
+        },
+        {
+          id: "secret",
+          prompt: "¿Qué es una cosa diminuta que hago y te gusta, y nunca me has dicho?",
+          placeholder: "Sé honesta. Lo puedo aguantar.",
+        },
+      ],
+    },
+    {
+      id: "photo",
+      label: "Nosotros",
+      color: "sapphire",
+      kind: "photo",
+      image: "/images/frame.jpg",
+      imageAlt: "Un marco dorado vacío en un estante de madera, con una ramita de pino al lado",
+      personalPhoto: "/images/us.jpg",
+      personalAlt: "Una foto de nosotros",
+      kicker: "Un marco",
+      title: "Nosotros",
+      caption: "Esta es mi favorita, incluso antes de decir por qué.",
+      emptyCaption:
+        "Dejé este marco vacío a propósito. Aquí va una foto de verdad de nosotros, y prefiero esperar una que inventarla.",
+    },
+    {
+      id: "memory",
+      label: "Dos tazas",
+      color: "emerald",
+      kind: "note",
+      image: "/images/cocoa.jpg",
+      imageAlt: "Dos tazas de chocolate en el alféizar de una ventana, con nieve afuera",
+      kicker: "Quedarnos",
+      title: "La hora sin plan",
+      paragraphs: [
+        "Lo que guardo nunca es el plan. Es la hora de después, cuando seguimos ahí y ninguno de los dos ha empezado a irse.",
+        "Si este invierno tiene una forma, quiero que se parezca a dos tazas y a ningún otro lugar donde estar.",
+      ],
+    },
+    {
+      id: "choice",
+      label: "Tú eliges",
+      color: "ice",
+      kind: "choice",
+      kicker: "Esta noche, si fuera nuestra",
+      title: "Tú eliges",
+      prompt: "Si el resto de la noche ya estuviera decidido, ¿cuál te quedarías?",
+      options: [
+        {
+          id: "out",
+          label: "Afuera. Aire frío, demasiadas luces.",
+          reply: "Entonces salimos. Yo me quedo del lado de la calle donde pega el viento, para que tú no tengas que hacerlo.",
+        },
+        {
+          id: "in",
+          label: "Adentro. Una manta, una película, sin necesidad de argumento.",
+          reply: "Entonces nos quedamos. Yo hago el chocolate, y tú eliges algo que ya hayamos visto.",
+        },
+      ],
+    },
+    {
+      id: "night",
+      label: "Las luces",
+      color: "amber",
+      kind: "note",
+      image: "/images/lights.jpg",
+      imageAlt: "Una calle nevada de noche, con hilos de luces cálidas y un árbol en la plaza",
+      kicker: "Salir",
+      title: "Un paseo que quiero",
+      paragraphs: [
+        "Una noche de este invierno quiero el frío y demasiadas luces. Una calle como esta, o cualquier calle, mientras tú seas la persona a mi lado.",
+        "Podemos hablar todo el camino, o no. Con eso soy fácil de complacer.",
+      ],
+    },
+    {
+      id: "quiet",
+      label: "El silencio",
+      color: "blush",
+      kind: "note",
+      kicker: "Sin prisa",
+      title: "El silencio bueno",
+      paragraphs: [
+        "Hay un silencio tuyo que no pide que yo lo llene. Me gusta quedarme ahí.",
+        "Si una noche no tenemos nada que contar, eso también cuenta. Me quedo igual.",
+      ],
+    },
+    {
+      id: "morning",
+      label: "Mañana",
+      color: "sapphire",
+      kind: "note",
+      kicker: "Después",
+      title: "Mañana también",
+      paragraphs: [
+        "La parte que más quiero no es la noche. Es la mañana de después, cuando seguimos en el mismo día.",
+        "Quiero el café, la luz rara de la ventana, y que ninguno de los dos tenga que irse todavía.",
+      ],
+    },
+    {
+      id: "star",
+      label: "La estrella",
+      color: "gold",
+      kind: "star",
+      kicker: "Llegaste hasta aquí",
+      title: "Feliz Navidad",
+      lockedTitle: "La estrella tiene paciencia",
+      lockedBody: "Todavía quedan bolas en el árbol. Se enciende cuando hayas pasado por las demás.",
+      paragraphs: [
+        "Abriste el árbol entero. Eso me gusta de ti. No dejas la última luz apagada.",
+        "Así que aquí está, sin nada más colgando de ella.",
+        "Te quiero. No he terminado de conocerte, y no quiero terminar.",
+        "El año que viene quiero más horas que nunca estuvieron en el plan. Las voy a dejar libres para ti.",
+      ],
+      sign: "{you}",
+    },
+  ],
+};

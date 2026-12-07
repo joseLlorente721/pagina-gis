@@ -1,0 +1,11 @@
+node_modules
+.next
+dist
+.DS_Store
+.env
+.env.*
+**/.env
+**/.env.local
+app/data
+app/public/music/*.mp3
+*.tsbuildinfo

@@ -1,0 +1,40 @@
+services:
+  bot:
+    build: ./app/bot
+    ports:
+      - "4002:4002"
+    environment:
+      PORT: ${PORT:-4002}
+      DATA_FILE: ${DATA_FILE:-/data/christmas.json}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:-}
+    volumes:
+      - bot-data:/data
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - fetch('http://127.0.0.1:4002/health').then((response) => process.exit(response.ok ? 0 : 1)).catch(() => process.exit(1))
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+
+  view:
+    build: ./app
+    ports:
+      - "3000:3000"
+    environment:
+      BOT_URL: ${BOT_URL:-http://bot:4002}
+      CARDS_URL: ${CARDS_URL:-http://bot:4002}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+    volumes:
+      - view-data:/app/data
+    depends_on:
+      bot:
+        condition: service_healthy
+
+volumes:
+  bot-data:
+  view-data:

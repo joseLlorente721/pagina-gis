@@ -1,0 +1,291 @@
+"use client";
+
+import { useState, type ReactNode } from "react";
+import { tree } from "../lib/content";
+import type { Answers, GiftContent, Ornament, Question } from "../lib/types";
+
+const her = (tree.herName || "").trim();
+const you = (tree.yourName || "").trim();
+
+export function fill(text: string) {
+  return String(text || "")
+    .replaceAll("{her}", her)
+    .replaceAll("{you}", you)
+    .trim();
+}
+
+function paragraphsOf(ornament: Ornament, say: (text: string) => string) {
+  return (ornament.paragraphs || []).map(say).filter((paragraph) => paragraph && !/^[,.\s]+$/.test(paragraph));
+}
+
+function LetterEnvelope({ paragraphs, nav }: { paragraphs: string[]; nav: ReactNode }) {
+  const [opened, setOpened] = useState(false);
+
+  return (
+    <div className={`envelope${opened ? " is-open" : ""}`}>
+      <div className={`envelope-letter${opened ? " is-shown" : ""}`}>
+        <div className="old-roll" aria-hidden="true" />
+        <div className="old-parchment">
+          {paragraphs.map((paragraph) => (
+            <p key={paragraph}>{paragraph}</p>
+          ))}
+        </div>
+        <div className="old-roll old-roll-end" aria-hidden="true" />
+      </div>
+      <button
+        type="button"
+        className="envelope-shell"
+        onClick={() => setOpened(true)}
+        disabled={opened}
+        aria-label={opened ? "Sobre abierto" : "Abrir el sobre"}
+      >
+        <span className="envelope-flap" />
+        <span className="envelope-pocket" />
+        <svg className="envelope-heart" viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M16 28C16 28 3 19.5 3 11.5 3 7.4 6.2 4.5 10.2 4.5c2.3 0 4.2 1.1 5.8 3.2 1.6-2.1 3.5-3.2 5.8-3.2 4 0 7.2 2.9 7.2 7 0 8-13 16.5-13 16.5z" />
+        </svg>
+      </button>
+      {opened ? nav : <p className="envelope-hint">Toca el sobre.</p>}
+    </div>
+  );
+}
+
+function Nav({ index, count, noun, onMove }: { index: number; count: number; noun: string; onMove: (delta: number) => void }) {
+  const last = index === count - 1;
+  const label = index < 0 ? `Empieza por la primera ${noun}` : last ? `Vuelve a la primera ${noun}` : `Siguiente ${noun}`;
+  return (
+    <div className="card-nav">
+      <button type="button" onClick={() => onMove(-1)}>
+        Anterior
+      </button>
+      <button type="button" className="primary" onClick={() => onMove(1)}>
+        {label}
+      </button>
+    </div>
+  );
+}
+
+function QuestionForm({
+  question,
+  saved,
+  onSave,
+}: {
+  question: Question;
+  saved: string;
+  onSave: (id: string, value: string) => void;
+}) {
+  const [value, setValue] = useState(saved || "");
+  return (
+    <form
+      className="ask"
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (!value.trim()) return;
+        onSave(question.id, value.trim());
+      }}
+    >
+      <label htmlFor={`q-${question.id}`}>{question.prompt}</label>
+      <textarea
+        id={`q-${question.id}`}
+        value={value}
+        placeholder={question.placeholder}
+        onChange={(event) => setValue(event.target.value)}
+      />
+      <div className="row">
+        <button className="solid" type="submit">
+          Guardar
+        </button>
+        {saved ? <span className="saved">Guardado en este teléfono.</span> : null}
+      </div>
+    </form>
+  );
+}
+
+export default function Card({
+  content = tree,
+  ornament,
+  locked,
+  answers,
+  revealCount,
+  photoReady,
+  starLit,
+  index,
+  onMove,
+  onSaveAnswer,
+  onReveal,
+  onChoose,
+  onMissed,
+}: {
+  content?: GiftContent;
+  ornament: Ornament | null;
+  locked: boolean;
+  answers: Answers;
+  revealCount: number;
+  photoReady: boolean | null;
+  starLit: boolean;
+  index: number;
+  onMove: (delta: number) => void;
+  onSaveAnswer: (id: string, value: string) => void;
+  onReveal: () => void;
+  onChoose: (id: string) => void;
+  onMissed: () => void;
+}) {
+  const herName = (content.herName || "").trim();
+  const yourName = (content.yourName || "").trim();
+  const noun = content.noun || "bola";
+  const say = (text: string) =>
+    String(text || "")
+      .replaceAll("{her}", herName)
+      .replaceAll("{you}", yourName)
+      .trim();
+  const nav = <Nav index={index} count={content.ornaments.length} noun={noun} onMove={onMove} />;
+
+  if (!ornament) {
+    return (
+      <article className="card kind-welcome">
+        <p className="kicker">{content.welcome.kicker}</p>
+        <h2>{say(content.welcome.title)}</h2>
+        {content.welcome.paragraphs.map((paragraph) => (
+          <p key={paragraph}>{say(paragraph)}</p>
+        ))}
+        {nav}
+      </article>
+    );
+  }
+
+  if (locked) {
+    return (
+      <article className="card kind-star">
+        <p className="kicker">Todavía no</p>
+        <h2>{ornament.lockedTitle}</h2>
+        <p>{ornament.lockedBody}</p>
+        <div className="row">
+          <button type="button" className="solid" onClick={onMissed}>
+            Enséñame una que me faltó
+          </button>
+        </div>
+        {nav}
+      </article>
+    );
+  }
+
+  if (ornament.kind === "questions") {
+    return (
+      <article className="card kind-questions">
+        <p className="kicker">{ornament.kicker}</p>
+        <h2>{ornament.title}</h2>
+        <p className="note">{ornament.note}</p>
+        {(ornament.questions || []).map((question) => (
+          <QuestionForm key={question.id} question={question} saved={answers[question.id] || ""} onSave={onSaveAnswer} />
+        ))}
+        {nav}
+      </article>
+    );
+  }
+
+  if (ornament.kind === "choice") {
+    const options = ornament.options || [];
+    const chosen = options.find((item) => item.id === answers.choice);
+    return (
+      <article className="card kind-choice">
+        <p className="kicker">{ornament.kicker}</p>
+        <h2>{ornament.title}</h2>
+        <p className="choice-prompt">{ornament.prompt}</p>
+        <div className="choices">
+          {options.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              className={`choice-btn${item.id === answers.choice ? " is-chosen" : ""}`}
+              onClick={() => onChoose(item.id)}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+        {chosen ? <p className="reply">{chosen.reply}</p> : null}
+        {nav}
+      </article>
+    );
+  }
+
+  if (ornament.kind === "reveal") {
+    const items = ornament.items || [];
+    const shown = Math.max(1, Math.min(revealCount, items.length));
+    const done = shown >= items.length;
+    return (
+      <article className="card kind-reveal">
+        <p className="kicker">{ornament.kicker}</p>
+        <h2>{ornament.title}</h2>
+        <p className="reveal-intro">{ornament.intro}</p>
+        <p className="count">
+          {shown} de {items.length}
+        </p>
+        <ul className="things">
+          {items.slice(0, shown).map((item) => (
+            <li key={item}>{say(item)}</li>
+          ))}
+        </ul>
+        <div className="row">
+          <button type="button" className="solid" onClick={onReveal} disabled={done}>
+            {done ? "Esas son todas" : "Otra"}
+          </button>
+        </div>
+        {nav}
+      </article>
+    );
+  }
+
+  if (ornament.kind === "photo") {
+    const ready = photoReady === true;
+    return (
+      <article className="card kind-photo">
+        <p className="kicker">{ornament.kicker}</p>
+        <h2>{say(ornament.title || "")}</h2>
+        <figure className="figure">
+          <img src={(ready ? ornament.personalPhoto : ornament.image) || ""} alt={(ready ? ornament.personalAlt : ornament.imageAlt) || ""} />
+          <figcaption>{say((ready ? ornament.caption : ornament.emptyCaption) || "")}</figcaption>
+        </figure>
+        {nav}
+      </article>
+    );
+  }
+
+  const paragraphs = paragraphsOf(ornament, say);
+
+  if (ornament.kind === "letter") {
+    return (
+      <article className="card kind-letter">
+        <LetterEnvelope paragraphs={paragraphs} nav={nav} />
+      </article>
+    );
+  }
+
+  let leadUsed = false;
+
+  return (
+    <article className={`card kind-${ornament.kind}`}>
+      <p className="kicker">{ornament.kicker}</p>
+      <h2>{say(ornament.title || "")}</h2>
+      {ornament.image ? (
+        <figure className="figure">
+          <img src={ornament.image} alt={ornament.imageAlt || ""} />
+        </figure>
+      ) : null}
+      {paragraphs.map((paragraph) => {
+        const greeting = herName && paragraph === `${herName},`;
+        const useLead = ornament.kind === "letter" && !greeting && !leadUsed && paragraph.length > 40;
+        if (useLead) leadUsed = true;
+        const className = greeting ? "greeting" : useLead ? "lead" : undefined;
+        return (
+          <p key={paragraph} className={className}>
+            {paragraph}
+          </p>
+        );
+      })}
+      {yourName && ornament.sign ? <p className="sign">{say(ornament.sign)}</p> : null}
+      {ornament.kind !== "star" && starLit ? <p className="note">{content.finaleNote}</p> : null}
+      {nav}
+    </article>
+  );
+}
