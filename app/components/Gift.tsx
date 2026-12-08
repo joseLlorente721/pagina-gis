@@ -304,31 +304,10 @@ export default function Gift({
     }
   }
 
-  async function reveal(id: string, options: { quiet?: boolean; silentAlready?: boolean } = {}) {
+  async function reveal(id: string, options: { quiet?: boolean } = {}) {
     const ornament = ornaments.find((item) => item.id === id);
     if (!ornament) return "error" as const;
     const starLocked = ornament.kind === "star" && !starUnlocked(openedRef.current, ornaments);
-
-    let already = false;
-    if (!starLocked && storagePrefix === "tree") {
-      try {
-        const response = await fetch("/api/opened", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ id }),
-        });
-        if (!response.ok) {
-          if (options.silentAlready) return "error" as const;
-        } else {
-          const book = (await response.json()) as { ids: string[]; generation: number; already?: boolean };
-          rememberOpened(book.ids, book.generation);
-          already = Boolean(book.already);
-          if (already && options.silentAlready) return "already" as const;
-        }
-      } catch {
-        if (options.silentAlready) return "error" as const;
-      }
-    }
 
     const nextIndex = ornaments.findIndex((item) => item.id === id);
     indexRef.current = nextIndex;
@@ -339,6 +318,20 @@ export default function Gift({
     if (view) {
       view.setCurrent(id);
       view.face(id, !options.quiet);
+    }
+
+    if (!starLocked && storagePrefix === "tree") {
+      void fetch("/api/opened", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ id }),
+      })
+        .then(async (response) => {
+          if (!response.ok) return;
+          const book = (await response.json()) as { ids: string[]; generation: number };
+          rememberOpened(book.ids, book.generation);
+        })
+        .catch(() => undefined);
     }
 
     if (!starLocked) {
@@ -387,16 +380,17 @@ export default function Gift({
   closeRef.current = closeCard;
 
   async function move(delta: number) {
-    if (openingRef.current) return;
+    if (openingRef.current || ornaments.length === 0) return;
     openingRef.current = true;
     try {
-      let cursor = indexRef.current;
-      for (let step = 0; step < ornaments.length; step += 1) {
-        cursor = cursor === -1 ? (delta > 0 ? 0 : ornaments.length - 1) : (cursor + delta + ornaments.length) % ornaments.length;
-        const status = await reveal(ornaments[cursor].id, { silentAlready: true });
-        if (status !== "already") return;
-      }
-      setAnnounce("Ya abriste todas.");
+      const count = ornaments.length;
+      const cursor =
+        indexRef.current < 0
+          ? delta > 0
+            ? 0
+            : count - 1
+          : (indexRef.current + delta + count) % count;
+      await reveal(ornaments[cursor].id);
     } finally {
       openingRef.current = false;
     }

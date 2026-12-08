@@ -21,10 +21,10 @@ body {
 body {
   font-family: var(--font-outfit), "Avenir Next", "Segoe UI", sans-serif;
   font-weight: 300;
-  color: #fff1f6;
+  color: #eef4ff;
   background:
-    radial-gradient(ellipse at 50% 115%, rgba(190, 70, 120, 0.38), transparent 46%),
-    radial-gradient(ellipse at 50% -10%, #4a2440 0%, #1c101c 46%, #120910 100%);
+    radial-gradient(ellipse at 50% 115%, rgba(70, 130, 210, 0.42), transparent 46%),
+    radial-gradient(ellipse at 50% -10%, #1a3a72 0%, #102040 46%, #08101c 100%);
 }
 
 .sky-birthday {
@@ -1061,6 +1061,12 @@ button.menu-card.is-locked:disabled {
 .envelope.is-open .envelope-shell {
   height: 86px;
   margin-top: -18px;
+  pointer-events: none;
+}
+
+.envelope .card-nav {
+  position: relative;
+  z-index: 5;
 }
 
 @keyframes letter-rise {

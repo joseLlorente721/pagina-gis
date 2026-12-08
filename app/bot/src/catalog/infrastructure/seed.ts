@@ -72,7 +72,9 @@ export const christmasSeed: TreeCatalog = {
       kicker: "De los dos",
       title: "Un pedacito de tiempo",
       paragraphs: [
-        "Intenté recolectar algunos momentos especiales de los dos, para que sepas que siempre hay un pedacito de tiempo que podemos ver y recordar.",
+        "Aquí están algunas de mis fotos favoritas contigo.",
+        "He seleccionado mis momentos favoritos y cada uno de tus humores, y de cada uno de ellos me enamoro más.",
+        "Te quiero mucho, mi pastelito.",
       ],
     },
     {

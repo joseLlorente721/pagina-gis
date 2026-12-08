@@ -82,17 +82,19 @@ function PhotoCollage() {
   );
 }
 
-function Nav({ index, count, noun, onMove }: { index: number; count: number; noun: string; onMove: (delta: number) => void }) {
-  const last = index === count - 1;
-  const label = index < 0 ? `Empieza por la primera ${noun}` : last ? `Vuelve a la primera ${noun}` : `Siguiente ${noun}`;
+function Nav({ index, noun, onMove }: { index: number; noun: string; onMove: (delta: number) => void }) {
+  const opened = index >= 0;
   return (
     <div className="card-nav">
-      <button type="button" onClick={() => onMove(-1)}>
-        Anterior
-      </button>
-      <button type="button" className="primary" onClick={() => onMove(1)}>
-        {label}
-      </button>
+      {opened ? (
+        <button type="button" onClick={() => onMove(-1)}>
+          Anterior
+        </button>
+      ) : (
+        <button type="button" className="primary" onClick={() => onMove(1)}>
+          {`Empieza por la primera ${noun}`}
+        </button>
+      )}
     </div>
   );
 }
@@ -170,7 +172,7 @@ export default function Card({
       .replaceAll("{her}", herName)
       .replaceAll("{you}", yourName)
       .trim();
-  const nav = <Nav index={index} count={content.ornaments.length} noun={noun} onMove={onMove} />;
+  const nav = <Nav index={index} noun={noun} onMove={onMove} />;
 
   if (!ornament) {
     return (
