@@ -311,8 +311,31 @@ export function createTreeView(canvas: HTMLCanvasElement, options: TreeOptions):
     pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
     raycaster.setFromCamera(pointer, camera);
     const hits = raycaster.intersectObjects(pivot.children, true);
-    const id = hits[0] && hits[0].object.userData.id;
+    const direct = hits.find((hit) => typeof hit.object.userData.id === "string");
+    const id = direct ? direct.object.userData.id : nearestOrnament(event.clientX, event.clientY, rect);
     if (id) onPick(id);
+  }
+
+  function nearestOrnament(clientX: number, clientY: number, rect: DOMRect) {
+    let bestId = "";
+    let bestDistance = 42;
+    const consider = (object: THREE.Object3D, id: string) => {
+      object.getWorldPosition(world);
+      world.project(camera);
+      if (world.z < -1 || world.z > 1) return;
+      const x = rect.left + (world.x * 0.5 + 0.5) * rect.width;
+      const y = rect.top + (-world.y * 0.5 + 0.5) * rect.height;
+      const distance = Math.hypot(x - clientX, y - clientY);
+      if (distance < bestDistance) {
+        bestDistance = distance;
+        bestId = id;
+      }
+    };
+    for (const entry of entries) {
+      if (entry.holder.visible) consider(entry.holder, entry.id);
+    }
+    if (star.visible) consider(star, "star");
+    return bestId;
   }
 
   function resize() {

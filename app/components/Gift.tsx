@@ -309,6 +309,7 @@ export default function Gift({
     if (!ornament) return "error" as const;
     const starLocked = ornament.kind === "star" && !starUnlocked(openedRef.current, ornaments);
 
+    let already = false;
     if (!starLocked && storagePrefix === "tree") {
       try {
         const response = await fetch("/api/opened", {
@@ -317,21 +318,15 @@ export default function Gift({
           body: JSON.stringify({ id }),
         });
         if (!response.ok) {
-          if (!options.quiet) setAnnounce("No pude guardarla. Inténtalo otra vez.");
-          return "error" as const;
-        }
-        const book = (await response.json()) as { ids: string[]; generation: number; already?: boolean };
-        rememberOpened(book.ids, book.generation);
-        if (book.already) {
-          if (!options.quiet && !options.silentAlready) {
-            playChime("locked");
-            setAnnounce("Esta ya la abriste.");
-          }
-          return "already" as const;
+          if (options.silentAlready) return "error" as const;
+        } else {
+          const book = (await response.json()) as { ids: string[]; generation: number; already?: boolean };
+          rememberOpened(book.ids, book.generation);
+          already = Boolean(book.already);
+          if (already && options.silentAlready) return "already" as const;
         }
       } catch {
-        if (!options.quiet) setAnnounce("No pude guardarla. Inténtalo otra vez.");
-        return "error" as const;
+        if (options.silentAlready) return "error" as const;
       }
     }
 
