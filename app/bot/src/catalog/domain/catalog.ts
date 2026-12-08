@@ -1,4 +1,4 @@
-export type CardKind = "letter" | "reveal" | "questions" | "round" | "reasons" | "photo" | "collage" | "note" | "choice" | "star";
+export type CardKind = "letter" | "reveal" | "questions" | "round" | "reasons" | "song" | "photo" | "collage" | "note" | "choice" | "star";
 
 export interface Card {
   id: string;
@@ -16,6 +16,7 @@ export interface Card {
   intro?: string;
   items?: string[];
   note?: string;
+  track?: string;
   questions?: { id: string; prompt: string; placeholder: string }[];
   caption?: string;
   emptyCaption?: string;

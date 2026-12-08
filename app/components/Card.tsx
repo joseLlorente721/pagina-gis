@@ -328,6 +328,29 @@ export default function Card({
     return <NineReasons ornament={ornament} nav={nav} />;
   }
 
+  if (ornament.kind === "song") {
+    const songParagraphs = paragraphsOf(ornament, say);
+    return (
+      <article className="card kind-song">
+        <p className="kicker">{ornament.kicker}</p>
+        <h2>{say(ornament.title || "")}</h2>
+        {songParagraphs.map((paragraph) => (
+          <p key={paragraph}>{paragraph}</p>
+        ))}
+        {ornament.track ? (
+          <iframe
+            className="song-player"
+            src={`https://open.spotify.com/embed/track/${ornament.track}?utm_source=generator`}
+            title="Canción en Spotify"
+            allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+            loading="lazy"
+          />
+        ) : null}
+        {nav}
+      </article>
+    );
+  }
+
   if (ornament.kind === "questions") {
     return (
       <article className="card kind-questions">

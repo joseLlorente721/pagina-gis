@@ -117,6 +117,18 @@ export const tree: GiftContent = {
       note: "Hay muchísimas más, pero no me alcanzaría todo esto para contarte toditas.",
     },
     {
+      id: "song",
+      label: "Canción",
+      color: "sapphire",
+      kind: "song",
+      kicker: "Dale play",
+      title: "Cuando te pienso",
+      track: "73SGUxXPloaU5CfeKkJf5D",
+      paragraphs: [
+        "Esta es una pequeña canción que me recuerda a ti. Siempre que quiero sentirte cerca, la escucho de vez en cuando y recuerdo todo lo que siento por ti.",
+      ],
+    },
+    {
       id: "things",
       label: "Cosas pequeñas",
       color: "blush",
