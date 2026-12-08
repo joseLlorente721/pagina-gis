@@ -873,6 +873,59 @@ button.menu-card.is-locked:disabled {
   margin: 0 0 16px;
 }
 
+.collage {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px 12px;
+  margin: 0 0 16px;
+  padding: 18px 10px 12px;
+  border-radius: 18px;
+  background:
+    radial-gradient(circle at 18% 12%, rgba(255, 255, 255, 0.7), transparent 36%),
+    linear-gradient(165deg, #d5e6ff 0%, #eef5ff 48%, #b7d0f3 100%);
+}
+
+.polaroid {
+  position: relative;
+  width: calc(50% - 10px);
+  max-width: 156px;
+  margin: 0;
+  padding: 7px 7px 18px;
+  background: #fff;
+  box-shadow: 0 10px 18px rgba(28, 52, 96, 0.16);
+}
+
+.polaroid::before {
+  content: "";
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  width: 34px;
+  height: 12px;
+  transform: translateX(-50%) rotate(-3deg);
+  background: rgba(61, 125, 255, 0.45);
+}
+
+.polaroid:nth-child(3n + 1) {
+  transform: rotate(-6deg);
+}
+
+.polaroid:nth-child(3n + 2) {
+  transform: rotate(5deg);
+}
+
+.polaroid:nth-child(3n) {
+  transform: rotate(-2deg);
+}
+
+.card .polaroid img {
+  width: 100%;
+  height: 108px;
+  object-fit: cover;
+  border-radius: 2px;
+}
+
 .card img {
   width: 100%;
   height: 148px;

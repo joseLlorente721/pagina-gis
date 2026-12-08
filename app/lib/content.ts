@@ -65,24 +65,14 @@ export const tree: GiftContent = {
       ],
     },
     {
-      id: "question",
-      label: "Una pregunta",
-      color: "gold",
-      kind: "questions",
-      kicker: "Te toca",
-      title: "Dos preguntas",
-      note: "Lo que escribas se queda en este teléfono, en este navegador. No puedo verlo a menos que me lo enseñes.",
-      questions: [
-        {
-          id: "winter",
-          prompt: "¿Qué es algo pequeño que quieres que hagamos este invierno?",
-          placeholder: "Una calle, una comida, una película mala, una caminata larga…",
-        },
-        {
-          id: "secret",
-          prompt: "¿Qué es una cosa diminuta que hago y te gusta, y nunca me has dicho?",
-          placeholder: "Sé honesta. Lo puedo aguantar.",
-        },
+      id: "moments",
+      label: "Momentos",
+      color: "sapphire",
+      kind: "collage",
+      kicker: "De los dos",
+      title: "Un pedacito de tiempo",
+      paragraphs: [
+        "Intenté recolectar algunos momentos especiales de los dos, para que sepas que siempre hay un pedacito de tiempo que podemos ver y recordar.",
       ],
     },
     {

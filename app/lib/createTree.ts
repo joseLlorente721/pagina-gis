@@ -58,19 +58,23 @@ export function createTreeView(canvas: HTMLCanvasElement, options: TreeOptions):
   camera.position.copy(restPosition);
   camera.lookAt(restLook);
 
-  scene.add(new THREE.AmbientLight(0xf0c8d8, 0.55));
+  scene.add(new THREE.AmbientLight(0xd7e6ff, 0.55));
 
-  const key = new THREE.DirectionalLight(0xffe4f0, 1.2);
+  const key = new THREE.DirectionalLight(0xe7f1ff, 1.15);
   key.position.set(-3.2, 5.5, 4.2);
   scene.add(key);
 
-  const fill = new THREE.DirectionalLight(0xf0a8c8, 0.45);
+  const fill = new THREE.DirectionalLight(0x8eb6ef, 0.5);
   fill.position.set(4.2, 2.2, 2.4);
   scene.add(fill);
 
-  const rim = new THREE.DirectionalLight(0xff7aaa, 0.42);
+  const rim = new THREE.DirectionalLight(0x3d7dff, 0.62);
   rim.position.set(-1.2, 2.4, -4);
   scene.add(rim);
+
+  const treeGlow = new THREE.PointLight(0x4d8dff, 1.6, 7, 2);
+  treeGlow.position.set(0, 1.45, 0.35);
+  scene.add(treeGlow);
 
   const rig = new THREE.Group();
   const pivot = new THREE.Group();
@@ -130,14 +134,14 @@ export function createTreeView(canvas: HTMLCanvasElement, options: TreeOptions):
   });
 
   const bulbGeo = new THREE.SphereGeometry(0.048, 10, 8);
-  const bulbColors = [0xff7aaa, 0xffc2d8, 0xff4d88];
+  const bulbColors = [0x4d8dff, 0x8eb6ff, 0x1f5fe0, 0xd6e6ff];
   const bulbs: THREE.Mesh[] = [];
   for (let i = 0; i < 32; i += 1) {
     const t = i / 32;
     const y = 0.48 + t * 2.05;
     const angle = i * 0.95;
     const radius = (1.12 - t * 0.86) * 0.78;
-    const material = new THREE.MeshBasicMaterial({ color: bulbColors[i % 3] });
+    const material = new THREE.MeshBasicMaterial({ color: bulbColors[i % bulbColors.length] });
     const bulb = new THREE.Mesh(bulbGeo, material);
     bulb.position.set(Math.sin(angle) * radius, y, Math.cos(angle) * radius);
     bulb.userData.phase = i * 0.7;

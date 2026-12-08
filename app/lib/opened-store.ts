@@ -13,8 +13,13 @@ function onNetlify() {
   return process.env.NETLIFY === "true";
 }
 
-function openedStore() {
-  return getStore({ name: "opened", consistency: "strong" });
+function blobStore() {
+  if (!onNetlify()) return null;
+  try {
+    return getStore("opened");
+  } catch {
+    return null;
+  }
 }
 
 let chain: Promise<unknown> = Promise.resolve();
@@ -41,8 +46,9 @@ function parseBook(data: Partial<OpenedBook> | null): OpenedBook {
 }
 
 async function load(): Promise<OpenedBook> {
-  if (onNetlify()) {
-    const data = await openedStore().get("book", { type: "json" });
+  const store = blobStore();
+  if (store) {
+    const data = await store.get("book", { type: "json" });
     return parseBook(data as Partial<OpenedBook> | null);
   }
   try {
@@ -54,8 +60,9 @@ async function load(): Promise<OpenedBook> {
 }
 
 async function save(book: OpenedBook) {
-  if (onNetlify()) {
-    await openedStore().setJSON("book", book);
+  const store = blobStore();
+  if (store) {
+    await store.setJSON("book", book);
     return;
   }
   await mkdir(path.dirname(file), { recursive: true });

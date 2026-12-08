@@ -42,11 +42,20 @@ export default function AdminGate() {
     setError("");
     const response = await fetch("/api/admin/reset", { method: "POST" });
     setBusy(false);
-    if (!response.ok) {
+    if (response.status === 401) {
       setError("No pude reiniciar. Entra otra vez.");
       setAuthed(false);
       return;
     }
+    if (!response.ok) {
+      setError("No pude reiniciar las bolas. Intenta de nuevo.");
+      return;
+    }
+    const book = (await response.json()) as { generation?: number };
+    localStorage.setItem("tree-opened", "[]");
+    localStorage.setItem("tree-opened-generation", String(book.generation ?? ""));
+    localStorage.setItem("tree-opened-migrated", "1");
+    localStorage.removeItem("tree-last");
     setNotice("Listo. Las bolas se pueden abrir otra vez.");
   }
 

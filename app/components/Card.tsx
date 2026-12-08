@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { tree } from "../lib/content";
 import type { Answers, GiftContent, Ornament, Question } from "../lib/types";
 
@@ -46,6 +46,38 @@ function LetterEnvelope({ paragraphs, nav }: { paragraphs: string[]; nav: ReactN
         </svg>
       </button>
       {opened ? nav : <p className="envelope-hint">Toca el sobre.</p>}
+    </div>
+  );
+}
+
+function PhotoCollage() {
+  const [photos, setPhotos] = useState<string[] | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/photos")
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data: { photos?: string[] } | null) => {
+        if (cancelled) return;
+        setPhotos((data?.photos || []).filter(Boolean));
+      })
+      .catch(() => {
+        if (!cancelled) setPhotos([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  if (!photos?.length) return null;
+
+  return (
+    <div className="collage" aria-label="Fotos de los dos">
+      {photos.map((src) => (
+        <figure key={src} className="polaroid">
+          <img src={src} alt="Un momento de los dos" />
+        </figure>
+      ))}
     </div>
   );
 }
@@ -231,6 +263,21 @@ export default function Card({
             {done ? "Esas son todas" : "Otra"}
           </button>
         </div>
+        {nav}
+      </article>
+    );
+  }
+
+  if (ornament.kind === "collage") {
+    const paragraphs = paragraphsOf(ornament, say);
+    return (
+      <article className="card kind-collage">
+        <p className="kicker">{ornament.kicker}</p>
+        <h2>{say(ornament.title || "")}</h2>
+        <PhotoCollage />
+        {paragraphs.map((paragraph) => (
+          <p key={paragraph}>{paragraph}</p>
+        ))}
         {nav}
       </article>
     );

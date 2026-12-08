@@ -1,4 +1,4 @@
-export type CardKind = "letter" | "reveal" | "questions" | "photo" | "note" | "choice" | "star";
+export type CardKind = "letter" | "reveal" | "questions" | "photo" | "collage" | "note" | "choice" | "star";
 
 export interface Card {
   id: string;
