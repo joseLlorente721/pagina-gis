@@ -10,7 +10,7 @@ export interface ChoiceOption {
   reply: string;
 }
 
-export type OrnamentKind = "letter" | "reveal" | "questions" | "photo" | "collage" | "note" | "choice" | "star";
+export type OrnamentKind = "letter" | "reveal" | "questions" | "round" | "reasons" | "photo" | "collage" | "note" | "choice" | "star";
 
 export interface Ornament {
   id: string;

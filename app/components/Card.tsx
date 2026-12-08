@@ -82,6 +82,123 @@ function PhotoCollage() {
   );
 }
 
+function OpenRound({
+  ornament,
+  answers,
+  onSave,
+  nav,
+}: {
+  ornament: Ornament;
+  answers: Answers;
+  onSave: (id: string, value: string) => void;
+  nav: ReactNode;
+}) {
+  const questions = ornament.questions || [];
+  const [step, setStep] = useState(() => {
+    const index = questions.findIndex((item) => !(answers[item.id] || "").trim());
+    if (index < 0) return Math.max(questions.length - 1, 0);
+    return index;
+  });
+  const question = questions[step];
+  const [value, setValue] = useState(() => (question ? answers[question.id] || "" : ""));
+
+  if (!question) return null;
+  const last = step === questions.length - 1;
+  const saved = answers[question.id] || "";
+
+  return (
+    <article className="card kind-round">
+      <div className="round-mail" aria-hidden="true">
+        <svg className="round-heart" viewBox="0 0 32 32">
+          <path d="M16 28C16 28 3 19.5 3 11.5 3 7.4 6.2 4.5 10.2 4.5c2.3 0 4.2 1.1 5.8 3.2 1.6-2.1 3.5-3.2 5.8-3.2 4 0 7.2 2.9 7.2 7 0 8-13 16.5-13 16.5z" />
+        </svg>
+        <div className="round-letter">
+          <p>{ornament.kicker}</p>
+          <p>{ornament.title}</p>
+        </div>
+        <div className="round-envelope">
+          <span className="round-flap" />
+          <span className="round-pocket" />
+        </div>
+      </div>
+      <form
+        className="ask"
+        onSubmit={(event) => {
+          event.preventDefault();
+          const next = value.trim();
+          if (!next) return;
+          onSave(question.id, next);
+          if (last) {
+            setValue(next);
+            return;
+          }
+          const upcoming = questions[step + 1];
+          setStep(step + 1);
+          setValue(upcoming ? answers[upcoming.id] || "" : "");
+        }}
+      >
+        <label htmlFor={`round-${question.id}`}>{question.prompt}</label>
+        <textarea
+          id={`round-${question.id}`}
+          value={value}
+          placeholder={question.placeholder}
+          onChange={(event) => setValue(event.target.value)}
+        />
+        <div className="row">
+          <button className="solid" type="submit">
+            {last ? "Guardar" : "Siguiente"}
+          </button>
+          {saved ? <span className="saved">Guardado en este teléfono.</span> : null}
+        </div>
+      </form>
+      {nav}
+    </article>
+  );
+}
+
+function NineReasons({ ornament, nav }: { ornament: Ornament; nav: ReactNode }) {
+  const items = ornament.items || [];
+  const [step, setStep] = useState(0);
+  const line = items[step] || "";
+  const last = step === items.length - 1;
+
+  return (
+    <article className="card kind-reasons">
+      <p className="kicker">{ornament.kicker}</p>
+      <h2>{ornament.title}</h2>
+      {step === 0 ? <p className="reveal-intro">{ornament.intro}</p> : null}
+      <div className="reason-hearts">
+        {items.map((item, index) => (
+          <button
+            key={item}
+            type="button"
+            className={`reason-pip${index === step ? " is-current" : ""}${index < step ? " is-lit" : ""}`}
+            disabled={index > step}
+            aria-label={item}
+            onClick={() => setStep(index)}
+          >
+            <svg viewBox="0 0 32 32" aria-hidden="true">
+              <path d="M16 28C16 28 3 19.5 3 11.5 3 7.4 6.2 4.5 10.2 4.5c2.3 0 4.2 1.1 5.8 3.2 1.6-2.1 3.5-3.2 5.8-3.2 4 0 7.2 2.9 7.2 7 0 8-13 16.5-13 16.5z" />
+            </svg>
+          </button>
+        ))}
+      </div>
+      <p key={line} className={`reason-slip${last ? " is-last" : ""}`}>
+        {line}
+      </p>
+      {last ? <p className="reason-more">{ornament.note}</p> : null}
+      {last ? null : (
+        <div className="row">
+          <button type="button" className="solid" onClick={() => setStep(step + 1)}>
+            Otra razón
+          </button>
+        </div>
+      )}
+      {nav}
+    </article>
+  );
+}
+
 function Nav({ index, noun, onMove }: { index: number; noun: string; onMove: (delta: number) => void }) {
   const opened = index >= 0;
   return (
@@ -201,6 +318,14 @@ export default function Card({
         {nav}
       </article>
     );
+  }
+
+  if (ornament.kind === "round") {
+    return <OpenRound ornament={ornament} answers={answers} onSave={onSaveAnswer} nav={nav} />;
+  }
+
+  if (ornament.kind === "reasons") {
+    return <NineReasons ornament={ornament} nav={nav} />;
   }
 
   if (ornament.kind === "questions") {

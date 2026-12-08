@@ -34,6 +34,20 @@ export const christmasSeed: TreeCatalog = {
   // Order is the path the arrows follow: up the tree, then the star.
   ornaments: [
     {
+      id: "december",
+      label: "Diciembre",
+      color: "gold",
+      kind: "note",
+      kicker: "Empieza aquí",
+      title: "Nuestro diciembre",
+      paragraphs: [
+        "Bienvenida a nuestro pequeño diciembre. ❤️",
+        "He preparado algo especial para ti. Durante los próximos días encontrarás pequeñas sorpresas, palabras, recuerdos y actividades que tienen algo en común: todas están hechas pensando en ti.",
+        "No sé si podré regalarte todo lo bonito que mereces, pero quiero regalarte estos pequeños momentos.",
+        "Así que abre una bolita cada día y déjate sorprender. Te quiero. 🎄",
+      ],
+    },
+    {
       id: "letter",
       label: "Una carta",
       color: "ruby",
@@ -45,6 +59,62 @@ export const christmasSeed: TreeCatalog = {
         "Ojalá pudieras verte alguna vez desde mis ojos, aunque fuera por un instante. Quizás entonces entenderías por qué me pareces alguien tan maravillosa.",
         "Hoy mi regalo son estas palabras, pero lo que realmente quiero regalarte es un recordatorio: eres la persona que quiero llenar de muchísimo amor el resto de mis días. ❤️",
       ],
+    },
+    {
+      id: "round",
+      label: "Romántica",
+      color: "blush",
+      kind: "round",
+      kicker: "Tercera ronda",
+      title: "Un poquito más romántica",
+      questions: [
+        {
+          id: "personality",
+          prompt: "¿Qué es lo que más me gusta de tu personalidad?",
+          placeholder: "Lo que se nota cuando estás tú…",
+        },
+        {
+          id: "together",
+          prompt: "¿Qué es lo que más me gusta hacer cuando estamos juntos?",
+          placeholder: "Un plan, un silencio, una costumbre…",
+        },
+        {
+          id: "date",
+          prompt: "Si pudiera organizar una cita perfecta contigo, ¿cómo la imaginarías?",
+          placeholder: "El lugar, la hora, lo que haríamos…",
+        },
+        {
+          id: "word",
+          prompt: "¿Qué palabra utilizaría para describir lo que significas para mí?",
+          placeholder: "Una sola palabra",
+        },
+        {
+          id: "wish",
+          prompt: "¿Qué es lo que más deseo que nunca nos falte?",
+          placeholder: "Algo que quiero que siga aquí…",
+        },
+      ],
+    },
+    {
+      id: "reasons",
+      label: "Razones",
+      color: "ruby",
+      kind: "reasons",
+      kicker: "Para ti",
+      title: "Nueve razones",
+      intro: "Hoy quiero regalarte nueve razones por las que eres alguien especial para mí.",
+      items: [
+        "Tus ojos.",
+        "Tu manera de ser.",
+        "Tus ocurrencias.",
+        "La forma en que cuentas las cosas.",
+        "Tu ternura.",
+        "Tus pequeños gestos.",
+        "Tu manera de mirar el mundo.",
+        "Tu cara de enojada cuando hago algo estúpido.",
+        "Simplemente, que seas tú.",
+      ],
+      note: "Hay muchísimas más, pero no me alcanzaría todo esto para contarte toditas.",
     },
     {
       id: "things",
