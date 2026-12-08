@@ -1,4 +1,4 @@
-import { getStore } from "@netlify/blobs";
+import { getStore, setEnvironmentContext } from "@netlify/blobs";
 import { mkdir, readFile, writeFile } from "fs/promises";
 import path from "path";
 
@@ -10,16 +10,32 @@ export interface OpenedBook {
 const file = path.join(process.cwd(), "data", "opened.json");
 
 function onNetlify() {
-  return process.env.NETLIFY === "true";
+  return process.env.NETLIFY === "true" || Boolean(process.env.AWS_LAMBDA_FUNCTION_NAME);
+}
+
+function ensureBlobsContext() {
+  const raw = process.env.NETLIFY_BLOBS_CONTEXT;
+  if (!raw) return;
+  try {
+    const parsed = JSON.parse(Buffer.from(raw, "base64").toString("utf8")) as Parameters<typeof setEnvironmentContext>[0];
+    if (parsed && typeof parsed === "object") setEnvironmentContext(parsed);
+  } catch {
+    // The client still reads the context from the environment when this payload is not JSON.
+  }
 }
 
 function blobStore() {
-  if (!onNetlify()) return null;
+  ensureBlobsContext();
   try {
-    return getStore("opened");
+    return getStore({ name: "opened", consistency: "eventual" });
   } catch {
     return null;
   }
+}
+
+function bookFile() {
+  if (onNetlify()) return "/tmp/gis-opened.json";
+  return file;
 }
 
 let chain: Promise<unknown> = Promise.resolve();
@@ -52,7 +68,7 @@ async function load(): Promise<OpenedBook> {
     return parseBook(data as Partial<OpenedBook> | null);
   }
   try {
-    const raw = await readFile(file, "utf8");
+    const raw = await readFile(bookFile(), "utf8");
     return parseBook(JSON.parse(raw) as Partial<OpenedBook>);
   } catch {
     return { generation: 1, ids: [] };
@@ -65,8 +81,9 @@ async function save(book: OpenedBook) {
     await store.setJSON("book", book);
     return;
   }
-  await mkdir(path.dirname(file), { recursive: true });
-  await writeFile(file, JSON.stringify(book), "utf8");
+  const target = bookFile();
+  await mkdir(path.dirname(target), { recursive: true });
+  await writeFile(target, JSON.stringify(book), "utf8");
 }
 
 export function readOpened() {

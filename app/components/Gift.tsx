@@ -181,7 +181,7 @@ export default function Gift({
     const genKey = `${storagePrefix}-opened-generation`;
     const migratedKey = `${storagePrefix}-opened-migrated`;
     (async () => {
-      const response = await fetch("/api/opened");
+      const response = await fetch("/api/opened", { cache: "no-store" });
       if (!response.ok || cancelled) return;
       let book = (await response.json()) as { ids: string[]; generation: number };
       const localGen = Number(localStorage.getItem(genKey) || 0);
@@ -191,6 +191,7 @@ export default function Gift({
         if (localIds.length) {
           const seeded = await fetch("/api/opened", {
             method: "POST",
+            cache: "no-store",
             headers: { "content-type": "application/json" },
             body: JSON.stringify({ ids: localIds }),
           });
@@ -199,21 +200,26 @@ export default function Gift({
         localStorage.setItem(migratedKey, "1");
       }
       if (cancelled) return;
-      localStorage.setItem(genKey, String(book.generation));
-      const next = new Set(book.ids);
-      openedRef.current = next;
-      setOpened(next);
-      localStorage.setItem(openedKey, JSON.stringify([...next]));
-      const view = treeRef.current;
-      if (view) {
-        view.setOpened(next);
-        view.setStarReady(starUnlocked(next, ornaments));
-      }
+      if (book.generation < localGen) return;
+      const ids =
+        book.generation > localGen ? book.ids : [...new Set([...readJson<string[]>(openedKey, []), ...book.ids])];
+      rememberOpened(ids, book.generation);
     })().catch(() => undefined);
     return () => {
       cancelled = true;
     };
   }, [hydrated, openedKey, ornaments, storagePrefix]);
+
+  useEffect(() => {
+    if (storagePrefix !== "tree") return;
+    const onShow = (event: PageTransitionEvent) => {
+      if (!event.persisted) return;
+      const ids = readJson<string[]>(openedKey, []);
+      rememberOpened(ids);
+    };
+    window.addEventListener("pageshow", onShow);
+    return () => window.removeEventListener("pageshow", onShow);
+  }, [openedKey, storagePrefix]);
 
   useEffect(() => {
     const image = new Image();
@@ -320,36 +326,30 @@ export default function Gift({
       view.face(id, !options.quiet);
     }
 
-    if (!starLocked && storagePrefix === "tree") {
-      void fetch("/api/opened", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ id }),
-      })
-        .then(async (response) => {
-          if (!response.ok) return;
-          const book = (await response.json()) as { ids: string[]; generation: number };
-          rememberOpened(book.ids, book.generation);
-        })
-        .catch(() => undefined);
-    }
-
     if (!starLocked) {
-      if (storagePrefix !== "tree") {
-        const nextOpened = new Set(openedRef.current);
-        const firstTime = !nextOpened.has(id);
-        nextOpened.add(id);
-        openedRef.current = nextOpened;
-        setOpened(nextOpened);
-        localStorage.setItem(openedKey, JSON.stringify([...nextOpened]));
-        if (view) {
-          view.setOpened(nextOpened);
-          view.setStarReady(starUnlocked(nextOpened, ornaments));
-        }
-        if (ornament.kind === "star" && firstTime && !options.quiet) burst();
-      } else if (ornament.kind === "star" && !options.quiet) {
-        burst();
+      const nextOpened = new Set(openedRef.current);
+      const firstTime = !nextOpened.has(id);
+      nextOpened.add(id);
+      rememberOpened([...nextOpened]);
+      if (storagePrefix === "tree") {
+        void fetch("/api/opened", {
+          method: "POST",
+          cache: "no-store",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ id }),
+        })
+          .then(async (response) => {
+            if (!response.ok) return;
+            const book = (await response.json()) as { ids: string[]; generation: number };
+            const genKey = `${storagePrefix}-opened-generation`;
+            const localGen = Number(localStorage.getItem(genKey) || 0);
+            if (book.generation < localGen) return;
+            const ids = book.generation > localGen ? book.ids : [...new Set([...nextOpened, ...book.ids])];
+            rememberOpened(ids, book.generation);
+          })
+          .catch(() => undefined);
       }
+      if (ornament.kind === "star" && firstTime && !options.quiet) burst();
       if (!options.quiet) playChime(ornament.kind === "star" ? "star" : "ball");
     } else if (!options.quiet) {
       playChime("locked");

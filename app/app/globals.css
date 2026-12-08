@@ -195,6 +195,14 @@ h1 {
   text-align: center;
 }
 
+.admin-back {
+  display: inline-flex;
+  margin-bottom: 18px;
+  color: #1a3a72;
+  font-size: 15px;
+  text-decoration: none;
+}
+
 .admin-form {
   margin-top: 18px;
 }

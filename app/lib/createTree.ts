@@ -200,11 +200,15 @@ export function createTreeView(canvas: HTMLCanvasElement, options: TreeOptions):
       cap.position.y = 0.15;
       const ring = new THREE.Mesh(ringGeo, gold);
       ring.visible = false;
-      const pip = new THREE.Mesh(new THREE.SphereGeometry(0.028, 8, 8), gold);
-      pip.position.y = -0.12;
+      const pip = new THREE.Mesh(
+        new THREE.SphereGeometry(0.045, 10, 8),
+        new THREE.MeshBasicMaterial({ color: 0xfff1b8 }),
+      );
+      pip.position.set(Math.sin(angle) * 0.17, -0.04, Math.cos(angle) * 0.17);
       pip.visible = false;
       const candle = new THREE.Group();
-      candle.position.y = 0.22;
+      candle.position.set(Math.sin(angle) * 0.2, 0.1, Math.cos(angle) * 0.2);
+      candle.scale.setScalar(1.8);
       candle.visible = false;
       const wax = new THREE.Mesh(waxGeo, waxMat);
       const wick = new THREE.Mesh(wickGeo, wickMat);
@@ -404,14 +408,20 @@ export function createTreeView(canvas: HTMLCanvasElement, options: TreeOptions):
       const scale = facing ? Math.max(0, 1.18 * (1 - zoom * 1.35)) : 1;
       entry.holder.visible = scale > 0.05;
       if (entry.holder.visible) entry.holder.scale.lerp(tempScale(scale), 1 - Math.pow(0.001, delta));
-      entry.material.emissiveIntensity = facing ? 0.32 : 0.12;
+      const pulse = entry.opened ? (reduceMotion ? 0.55 : 0.5 + Math.sin(time * 4 + entry.angle * 3) * 0.28) : 0;
+      entry.material.emissiveIntensity = (facing ? 0.34 : 0.14) + pulse;
       entry.ring.visible = facing && entry.holder.visible;
-      entry.pip.visible = entry.opened && !facing;
+      entry.pip.visible = entry.opened;
       entry.candle.visible = entry.opened;
       if (entry.opened) {
-        const flicker = 0.82 + Math.sin(time * 8 + entry.angle * 4) * 0.14 + Math.sin(time * 15 + entry.angle) * 0.08;
+        const flicker = reduceMotion
+          ? 1
+          : 0.82 + Math.sin(time * 8 + entry.angle * 4) * 0.14 + Math.sin(time * 15 + entry.angle) * 0.08;
         entry.flame.scale.setScalar(Math.max(0.7, flicker));
-        entry.flameLight.intensity = 0.45 + flicker * 0.35;
+        entry.flameLight.intensity = 0.7 + flicker * 0.45;
+        entry.pip.scale.setScalar(reduceMotion ? 1 : 0.9 + Math.sin(time * 5 + entry.angle) * 0.18);
+      } else {
+        entry.flameLight.intensity = 0;
       }
       if (entry.ring.visible) entry.ring.lookAt(camera.position);
       if (world.z > closestZ) {

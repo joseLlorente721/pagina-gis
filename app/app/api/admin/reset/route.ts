@@ -8,8 +8,8 @@ export async function POST(request: NextRequest) {
   }
   try {
     const book = await resetOpened();
-    return NextResponse.json({ ok: true, ...book });
+    return NextResponse.json({ ok: true, ...book }, { headers: { "cache-control": "no-store" } });
   } catch {
-    return NextResponse.json({ ok: false }, { status: 500 });
+    return NextResponse.json({ ok: false }, { status: 500, headers: { "cache-control": "no-store" } });
   }
 }

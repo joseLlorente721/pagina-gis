@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 
 export default function AdminGate() {
@@ -40,7 +41,7 @@ export default function AdminGate() {
     setBusy(true);
     setNotice("");
     setError("");
-    const response = await fetch("/api/admin/reset", { method: "POST" });
+    const response = await fetch("/api/admin/reset", { method: "POST", cache: "no-store" });
     setBusy(false);
     if (response.status === 401) {
       setError("No pude reiniciar. Entra otra vez.");
@@ -51,7 +52,11 @@ export default function AdminGate() {
       setError("No pude reiniciar las bolas. Intenta de nuevo.");
       return;
     }
-    const book = (await response.json()) as { generation?: number };
+    const book = (await response.json().catch(() => null)) as { generation?: number } | null;
+    if (!book) {
+      setError("No pude reiniciar las bolas. Intenta de nuevo.");
+      return;
+    }
     localStorage.setItem("tree-opened", "[]");
     localStorage.setItem("tree-opened-generation", String(book.generation ?? ""));
     localStorage.setItem("tree-opened-migrated", "1");
@@ -68,6 +73,9 @@ export default function AdminGate() {
   return (
     <div className="sky menu-sky">
       <main className="admin-gate">
+        <Link href="/christmas" className="admin-back">
+          ← Volver al árbol
+        </Link>
         <p className="eyebrow">Superusuario</p>
         <h1>Las bolas</h1>
         {!ready ? <p className="dedication">Un momento.</p> : null}
