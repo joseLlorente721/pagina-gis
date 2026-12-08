@@ -161,20 +161,6 @@ export const christmasSeed: TreeCatalog = {
       ],
     },
     {
-      id: "memory",
-      label: "Dos tazas",
-      color: "emerald",
-      kind: "note",
-      image: "/images/cocoa.jpg",
-      imageAlt: "Dos tazas de chocolate en el alféizar de una ventana, con nieve afuera",
-      kicker: "Quedarnos",
-      title: "La hora sin plan",
-      paragraphs: [
-        "Lo que guardo nunca es el plan. Es la hora de después, cuando seguimos ahí y ninguno de los dos ha empezado a irse.",
-        "Si este invierno tiene una forma, quiero que se parezca a dos tazas y a ningún otro lugar donde estar.",
-      ],
-    },
-    {
       id: "choice",
       label: "Tú eliges",
       color: "ice",
