@@ -146,21 +146,6 @@ export const tree: GiftContent = {
       ],
     },
     {
-      id: "photo",
-      label: "Nosotros",
-      color: "sapphire",
-      kind: "photo",
-      image: "/images/frame.jpg",
-      imageAlt: "Un marco dorado vacío en un estante de madera, con una ramita de pino al lado",
-      personalPhoto: "/images/us.jpg",
-      personalAlt: "Una foto de nosotros",
-      kicker: "Un marco",
-      title: "Nosotros",
-      caption: "Esta es mi favorita, incluso antes de decir por qué.",
-      emptyCaption:
-        "Dejé este marco vacío a propósito. Aquí va una foto de verdad de nosotros, y prefiero esperar una que inventarla.",
-    },
-    {
       id: "memory",
       label: "Dos tazas",
       color: "emerald",
