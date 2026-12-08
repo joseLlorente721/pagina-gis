@@ -452,9 +452,16 @@ export default function Gift({
         {announce}
       </p>
 
-      <Link href="/" className="home-link">
-        Menú
-      </Link>
+      <div className="tree-links">
+        <Link href="/" className="home-link">
+          Menú
+        </Link>
+        {storagePrefix === "tree" ? (
+          <Link href="/admin" className="home-link">
+            Admin
+          </Link>
+        ) : null}
+      </div>
 
       <header className="topbar">
         <p className="eyebrow">{catalog.welcome.kicker}</p>
