@@ -471,6 +471,32 @@ export default function Card({
     );
   }
 
+  if (ornament.kind === "star") {
+    return (
+      <article className="card kind-present">
+        <div className="present" aria-hidden="true">
+          <div className="present-lid">
+            <span className="present-bow" />
+            <span className="present-knot" />
+          </div>
+          <div className="present-box">
+            <span className="present-ribbon" />
+          </div>
+        </div>
+        <div className="present-note">
+          <p className="kicker">{ornament.kicker}</p>
+          <h2>{say(ornament.title || "")}</h2>
+          {paragraphs.map((paragraph, paragraphIndex) => (
+            <p key={paragraph} className={paragraphIndex === paragraphs.length - 1 ? "present-close" : undefined}>
+              {paragraph}
+            </p>
+          ))}
+        </div>
+        {nav}
+      </article>
+    );
+  }
+
   let leadUsed = false;
 
   return (

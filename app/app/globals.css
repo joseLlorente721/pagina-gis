@@ -1185,6 +1185,125 @@ button.menu-card.is-locked:disabled {
   }
 }
 
+.present {
+  position: relative;
+  width: 190px;
+  height: 156px;
+  margin: 4px auto 8px;
+  perspective: 700px;
+}
+
+.present-box {
+  position: absolute;
+  left: 22px;
+  right: 22px;
+  bottom: 0;
+  height: 86px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #fb7185, #9f1239);
+  box-shadow: 0 16px 26px rgba(120, 20, 40, 0.28);
+}
+
+.present-ribbon {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 24px;
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, #fff4c8, #e8b23c);
+}
+
+.present-lid {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 78px;
+  z-index: 2;
+  height: 38px;
+  border-radius: 10px 10px 4px 4px;
+  background: linear-gradient(180deg, #fda4af, #e11d48);
+  transform-origin: center bottom;
+  animation: present-lid 1.15s cubic-bezier(0.2, 0.8, 0.2, 1) 0.25s both;
+}
+
+.present-bow,
+.present-bow::before,
+.present-bow::after {
+  position: absolute;
+  background: #ffe08a;
+}
+
+.present-bow {
+  left: 50%;
+  top: -16px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  transform: translateX(-50%);
+}
+
+.present-bow::before,
+.present-bow::after {
+  content: "";
+  top: 2px;
+  width: 28px;
+  height: 16px;
+  border-radius: 16px 16px 10px 10px;
+}
+
+.present-bow::before {
+  right: 10px;
+  transform: rotate(-28deg);
+}
+
+.present-bow::after {
+  left: 10px;
+  transform: rotate(28deg);
+}
+
+.present-knot {
+  position: absolute;
+  left: 50%;
+  top: -6px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #f6c453;
+  transform: translateX(-50%);
+}
+
+.present-note {
+  animation: present-note 0.7s ease 1.15s both;
+}
+
+.card .present-close {
+  font-family: Palatino, Georgia, serif;
+  font-size: 18px;
+  font-style: italic;
+}
+
+@keyframes present-lid {
+  from {
+    transform: none;
+  }
+  to {
+    transform: translateY(-36px) rotateX(-68deg);
+  }
+}
+
+@keyframes present-note {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 @keyframes letter-rise {
   from {
     opacity: 0;
@@ -1715,8 +1834,19 @@ textarea:focus {
   .round-letter,
   .round-heart,
   .reason-pip.is-current svg,
-  .reason-slip {
+  .reason-slip,
+  .present-lid,
+  .present-note {
     animation: none;
     transition: none;
+  }
+
+  .present-lid {
+    transform: translateY(-36px) rotateX(-68deg);
+  }
+
+  .present-note {
+    opacity: 1;
+    transform: none;
   }
 }
