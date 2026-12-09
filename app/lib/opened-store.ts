@@ -9,10 +9,6 @@ export interface OpenedBook {
 
 const file = path.join(process.cwd(), "data", "opened.json");
 
-function onNetlify() {
-  return process.env.NETLIFY === "true" || Boolean(process.env.AWS_LAMBDA_FUNCTION_NAME);
-}
-
 function ensureBlobsContext() {
   const raw = process.env.NETLIFY_BLOBS_CONTEXT;
   if (!raw) return;
@@ -25,19 +21,51 @@ function ensureBlobsContext() {
 }
 
 function blobStore() {
-  ensureBlobsContext();
+  if (blobsBroken) return null;
   try {
     return getStore({ name: "opened", consistency: "eventual" });
   } catch {
+    ensureBlobsContext();
+  }
+  try {
+    return getStore({ name: "opened", consistency: "eventual" });
+  } catch {
+    blobsBroken = true;
     return null;
   }
 }
 
-function bookFile() {
-  if (onNetlify()) return "/tmp/gis-opened.json";
-  return file;
+const fileTargets = [file, "/tmp/gis-opened.json"];
+
+async function readFileBook() {
+  let best: OpenedBook | null = null;
+  for (const target of fileTargets) {
+    try {
+      const raw = await readFile(target, "utf8");
+      const book = parseBook(JSON.parse(raw) as Partial<OpenedBook>);
+      if (!best || book.generation > best.generation) best = book;
+    } catch {
+      // This copy is missing or unreadable.
+    }
+  }
+  return best;
 }
 
+async function writeFileBook(book: OpenedBook) {
+  let saved = false;
+  for (const target of fileTargets) {
+    try {
+      await mkdir(path.dirname(target), { recursive: true });
+      await writeFile(target, JSON.stringify(book), "utf8");
+      saved = true;
+    } catch {
+      // Try the next location. /tmp is the one a read-only deploy can use.
+    }
+  }
+  if (!saved) throw new Error("EROFS");
+}
+
+let blobsBroken = false;
 let chain: Promise<unknown> = Promise.resolve();
 
 function queue<T>(job: () => Promise<T>): Promise<T> {
@@ -62,28 +90,38 @@ function parseBook(data: Partial<OpenedBook> | null): OpenedBook {
 }
 
 async function load(): Promise<OpenedBook> {
+  const fromFile = await readFileBook();
   const store = blobStore();
   if (store) {
-    const data = await store.get("book", { type: "json" });
-    return parseBook(data as Partial<OpenedBook> | null);
+    try {
+      const data = await store.get("book", { type: "json" });
+      const fromBlobs = parseBook(data as Partial<OpenedBook> | null);
+      if (fromFile && fromFile.generation > fromBlobs.generation) return fromFile;
+      return fromBlobs;
+    } catch {
+      blobsBroken = true;
+    }
   }
-  try {
-    const raw = await readFile(bookFile(), "utf8");
-    return parseBook(JSON.parse(raw) as Partial<OpenedBook>);
-  } catch {
-    return { generation: 1, ids: [] };
-  }
+  return fromFile ?? { generation: 1, ids: [] };
 }
 
 async function save(book: OpenedBook) {
+  let saved = false;
   const store = blobStore();
   if (store) {
-    await store.setJSON("book", book);
-    return;
+    try {
+      await store.setJSON("book", book);
+      saved = true;
+    } catch {
+      blobsBroken = true;
+    }
   }
-  const target = bookFile();
-  await mkdir(path.dirname(target), { recursive: true });
-  await writeFile(target, JSON.stringify(book), "utf8");
+  try {
+    await writeFileBook(book);
+    saved = true;
+  } catch {
+    if (!saved) throw new Error("EROFS");
+  }
 }
 
 export function readOpened() {

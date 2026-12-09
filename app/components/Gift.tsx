@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type ComponentType } from "react";
 import Card from "./Card";
 import CardBot from "./CardBot";
 import TreeScene from "./TreeScene";
+import { openDateFor, spanishDate, todayInBogota } from "../lib/calendar";
 import { tree } from "../lib/content";
 import type { Answers, GiftContent, Ornament, SceneProps, SceneView } from "../lib/types";
 
@@ -136,13 +137,28 @@ export default function Gift({
   const [hydrated, setHydrated] = useState(false);
   const [treeReady, setTreeReady] = useState(false);
   const [composerOpen, setComposerOpen] = useState(false);
+  const [admin, setAdmin] = useState(false);
+  const [asHer, setAsHer] = useState(false);
   const openingRef = useRef(false);
+  const adminRef = useRef(false);
+  const asHerRef = useRef(false);
+  adminRef.current = admin;
+  asHerRef.current = asHer;
   const flakes = useSnowflakes();
   const memories = useMemories(storagePrefix === "tree");
 
   useEffect(() => {
     setCatalog(content);
   }, [content]);
+
+  useEffect(() => {
+    if (storagePrefix !== "tree") return;
+    setAsHer(localStorage.getItem("tree-as-her") === "1");
+    fetch("/api/admin/session", { cache: "no-store" })
+      .then((response) => response.json())
+      .then((data: { ok?: boolean }) => setAdmin(Boolean(data.ok)))
+      .catch(() => setAdmin(false));
+  }, [storagePrefix]);
 
   useEffect(() => {
     if (storagePrefix !== "tree") return;
@@ -310,12 +326,25 @@ export default function Gift({
     }
   }
 
+  function accessBlock(ornament: Ornament, at: number) {
+    if (storagePrefix !== "tree") {
+      return ornament.kind === "star" && !starUnlocked(openedRef.current, ornaments) ? "star" : "";
+    }
+    if (adminRef.current && !asHerRef.current) return "";
+    const opens = openDateFor(at, ornaments.length);
+    if (opens > todayInBogota()) return "date";
+    if (ornament.kind === "star" && !starUnlocked(openedRef.current, ornaments)) return "star";
+    return "";
+  }
+
   async function reveal(id: string, options: { quiet?: boolean } = {}) {
     const ornament = ornaments.find((item) => item.id === id);
     if (!ornament) return "error" as const;
-    const starLocked = ornament.kind === "star" && !starUnlocked(openedRef.current, ornaments);
+    const at = ornaments.findIndex((item) => item.id === id);
+    const block = accessBlock(ornament, at);
+    const starLocked = block !== "";
 
-    const nextIndex = ornaments.findIndex((item) => item.id === id);
+    const nextIndex = at;
     indexRef.current = nextIndex;
     setIndex(nextIndex);
     localStorage.setItem(lastKey, id);
@@ -356,7 +385,7 @@ export default function Gift({
     }
 
     const spoken = `${ornament.label.charAt(0).toLowerCase()}${ornament.label.slice(1)}`;
-    setAnnounce(starLocked ? catalog.waiting : `Abriste ${spoken}.`);
+    setAnnounce(block === "date" ? "Esta bola todavía no se abre." : starLocked ? catalog.waiting : `Abriste ${spoken}.`);
     return starLocked ? ("waiting" as const) : ("shown" as const);
   }
 
@@ -398,7 +427,16 @@ export default function Gift({
   moveRef.current = move;
 
   const ornament = index >= 0 ? ornaments[index] : null;
-  const locked = Boolean(ornament && ornament.kind === "star" && !starUnlocked(opened, ornaments));
+  const freePass = storagePrefix === "tree" && admin && !asHer;
+  const opensOn = ornament && storagePrefix === "tree" ? openDateFor(index, ornaments.length) : "";
+  const dateLocked = Boolean(ornament && opensOn && opensOn > todayInBogota() && !freePass);
+  const locked = Boolean(
+    ornament &&
+      !dateLocked &&
+      !freePass &&
+      ornament.kind === "star" &&
+      !starUnlocked(opened, ornaments),
+  );
   const found = ornaments.filter((item) => item.kind !== "star" && opened.has(item.id)).length;
   const progress = ornament
     ? `${ornament.label} · ${found} de ${ornaments.length - 1}`
@@ -455,6 +493,21 @@ export default function Gift({
             Admin
           </Link>
         ) : null}
+        {storagePrefix === "tree" && admin ? (
+          <button
+            type="button"
+            className="home-link"
+            onClick={() => {
+              const next = !asHer;
+              if (next) localStorage.setItem("tree-as-her", "1");
+              else localStorage.removeItem("tree-as-her");
+              setAsHer(next);
+              closeCard();
+            }}
+          >
+            {asHer ? "Ver como yo" : "Ver como ella"}
+          </button>
+        ) : null}
       </div>
 
       <header className="topbar">
@@ -498,7 +551,8 @@ export default function Gift({
               <Card
                 content={catalog}
                 ornament={ornament}
-                locked={locked}
+                locked={locked || dateLocked}
+                opensOn={dateLocked ? spanishDate(opensOn) : ""}
                 answers={answers}
                 revealCount={revealCount}
                 photoReady={photoReady}

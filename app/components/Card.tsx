@@ -256,6 +256,7 @@ export default function Card({
   content = tree,
   ornament,
   locked,
+  opensOn = "",
   answers,
   revealCount,
   photoReady,
@@ -270,6 +271,7 @@ export default function Card({
   content?: GiftContent;
   ornament: Ornament | null;
   locked: boolean;
+  opensOn?: string;
   answers: Answers;
   revealCount: number;
   photoReady: boolean | null;
@@ -299,6 +301,17 @@ export default function Card({
         {content.welcome.paragraphs.map((paragraph) => (
           <p key={paragraph}>{say(paragraph)}</p>
         ))}
+        {nav}
+      </article>
+    );
+  }
+
+  if (locked && opensOn) {
+    return (
+      <article className="card kind-star">
+        <p className="kicker">Todavía no</p>
+        <h2>{opensOn}</h2>
+        <p>Esta bola se abre ese día. Hasta entonces se queda en el árbol.</p>
         {nav}
       </article>
     );

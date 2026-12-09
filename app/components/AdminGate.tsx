@@ -49,7 +49,8 @@ export default function AdminGate() {
       return;
     }
     if (!response.ok) {
-      setError("No pude reiniciar las bolas. Intenta de nuevo.");
+      const failed = (await response.json().catch(() => null)) as { error?: string } | null;
+      setError(failed?.error ? `No pude reiniciar las bolas (${failed.error}).` : "No pude reiniciar las bolas. Intenta de nuevo.");
       return;
     }
     const book = (await response.json().catch(() => null)) as { generation?: number } | null;
@@ -99,11 +100,29 @@ export default function AdminGate() {
         ) : null}
         {ready && authed ? (
           <div className="admin-form">
-            <p>Una bola abierta no se vuelve a abrir, hasta que tú la reinicies.</p>
+            <p>Tú puedes abrir las bolas cuando quieras, reiniciarlas y ver cómo quedan encendidas. Ella no necesita una cuenta: si entra sin esta contraseña, cada bola espera su día.</p>
             {notice ? <p>{notice}</p> : null}
             {error ? <p className="admin-error">{error}</p> : null}
             <button type="button" onClick={reset} disabled={busy}>
               Reiniciar las bolas
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                localStorage.setItem("tree-as-her", "1");
+                window.location.href = "/christmas";
+              }}
+            >
+              Ver como ella
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                localStorage.removeItem("tree-as-her");
+                window.location.href = "/christmas";
+              }}
+            >
+              Ver como yo
             </button>
             <button type="button" className="admin-quiet" onClick={logout}>
               Salir

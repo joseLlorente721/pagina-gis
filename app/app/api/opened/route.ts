@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { addOpened, claimOpened, readOpened } from "../../../lib/opened-store";
 
+export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const noStore = { "cache-control": "no-store" };
