@@ -14,6 +14,19 @@ export function fill(text: string) {
     .trim();
 }
 
+function StoryInk({ text }: { text: string }) {
+  const mark = "amarla con todo su corazón";
+  const at = text.indexOf(mark);
+  if (at < 0) return text;
+  return (
+    <>
+      {text.slice(0, at)}
+      <span className="story-ink">{mark}</span>
+      {text.slice(at + mark.length)}
+    </>
+  );
+}
+
 function paragraphsOf(ornament: Ornament, say: (text: string) => string) {
   return (ornament.paragraphs || []).map(say).filter((paragraph) => paragraph && !/^[,.\s]+$/.test(paragraph));
 }
@@ -516,7 +529,7 @@ export default function Card({
         const className = story && paragraphIndex === 0 ? "story-lead" : greeting ? "greeting" : useLead ? "lead" : undefined;
         return (
           <p key={paragraph} className={className}>
-            {paragraph}
+            {story ? <StoryInk text={paragraph} /> : paragraph}
           </p>
         );
       })}

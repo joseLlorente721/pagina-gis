@@ -834,10 +834,18 @@ button.menu-card.is-locked:disabled {
 }
 
 .card.kind-story {
-  background:
-    radial-gradient(ellipse at 18% 0%, rgba(255, 248, 230, 0.8), transparent 46%),
-    linear-gradient(180deg, #f4e7c8 0%, #e4cf9e 100%);
-  color: #3b2616;
+  background: #f4f1ea;
+  color: #1c140f;
+}
+
+.card.kind-story .kicker,
+.card.kind-story h2,
+.card.kind-story p {
+  font-family: var(--font-story-body), Palatino, "Palatino Linotype", Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  font-feature-settings: "hist" 1, "liga" 1, "dlig" 1, "calt" 1;
+  color: #1c140f;
 }
 
 .card.kind-story .kicker {
@@ -846,36 +854,25 @@ button.menu-card.is-locked:disabled {
   padding: 0;
   border-radius: 0;
   background: none;
-  color: #7c2f24;
-  font-family: var(--font-story-title), Palatino, Georgia, serif;
-  font-size: 20px;
-  letter-spacing: 0.06em;
+  font-size: 22px;
+  letter-spacing: 0.01em;
   text-align: center;
 }
 
 .card.kind-story h2 {
-  font-family: var(--font-story-title), Palatino, Georgia, serif;
-  font-weight: 400;
-  font-style: normal;
-  letter-spacing: 0.02em;
+  letter-spacing: 0;
   text-align: center;
-  color: #5c241c;
+  font-size: clamp(40px, 6vw, 52px);
+  line-height: 1.05;
 }
 
 .card.kind-story p {
-  font-family: var(--font-story-body), Palatino, Georgia, serif;
-  font-size: 19px;
-  line-height: 1.6;
-  color: #3b2616;
+  font-size: 22px;
+  line-height: 1.45;
 }
 
-.card.kind-story .story-lead::first-letter {
-  font-family: var(--font-story-title), Palatino, Georgia, serif;
-  float: left;
-  font-size: 3.4em;
-  line-height: 0.78;
-  padding: 8px 8px 0 0;
-  color: #7c2f24;
+.card.kind-story .story-ink {
+  color: #c4622d;
 }
 
 .card h2 {
