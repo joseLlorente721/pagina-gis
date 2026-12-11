@@ -833,6 +833,51 @@ button.menu-card.is-locked:disabled {
   text-transform: none;
 }
 
+.card.kind-story {
+  background:
+    radial-gradient(ellipse at 18% 0%, rgba(255, 248, 230, 0.8), transparent 46%),
+    linear-gradient(180deg, #f4e7c8 0%, #e4cf9e 100%);
+  color: #3b2616;
+}
+
+.card.kind-story .kicker {
+  display: block;
+  margin: 0 0 2px;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  color: #7c2f24;
+  font-family: var(--font-story-title), Palatino, Georgia, serif;
+  font-size: 20px;
+  letter-spacing: 0.06em;
+  text-align: center;
+}
+
+.card.kind-story h2 {
+  font-family: var(--font-story-title), Palatino, Georgia, serif;
+  font-weight: 400;
+  font-style: normal;
+  letter-spacing: 0.02em;
+  text-align: center;
+  color: #5c241c;
+}
+
+.card.kind-story p {
+  font-family: var(--font-story-body), Palatino, Georgia, serif;
+  font-size: 19px;
+  line-height: 1.6;
+  color: #3b2616;
+}
+
+.card.kind-story .story-lead::first-letter {
+  font-family: var(--font-story-title), Palatino, Georgia, serif;
+  float: left;
+  font-size: 3.4em;
+  line-height: 0.78;
+  padding: 8px 8px 0 0;
+  color: #7c2f24;
+}
+
 .card h2 {
   margin: 8px 0 12px;
   font-size: clamp(36px, 4vw, 48px);

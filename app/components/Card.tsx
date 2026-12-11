@@ -498,9 +498,10 @@ export default function Card({
   }
 
   let leadUsed = false;
+  const story = ornament.id === "story";
 
   return (
-    <article className={`card kind-${ornament.kind}`}>
+    <article className={`card kind-${ornament.kind}${story ? " kind-story" : ""}`}>
       <p className="kicker">{ornament.kicker}</p>
       <h2>{say(ornament.title || "")}</h2>
       {ornament.image ? (
@@ -508,11 +509,11 @@ export default function Card({
           <img src={ornament.image} alt={ornament.imageAlt || ""} />
         </figure>
       ) : null}
-      {paragraphs.map((paragraph) => {
+      {paragraphs.map((paragraph, paragraphIndex) => {
         const greeting = herName && paragraph === `${herName},`;
         const useLead = ornament.kind === "letter" && !greeting && !leadUsed && paragraph.length > 40;
         if (useLead) leadUsed = true;
-        const className = greeting ? "greeting" : useLead ? "lead" : undefined;
+        const className = story && paragraphIndex === 0 ? "story-lead" : greeting ? "greeting" : useLead ? "lead" : undefined;
         return (
           <p key={paragraph} className={className}>
             {paragraph}
