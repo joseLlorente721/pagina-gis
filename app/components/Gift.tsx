@@ -19,7 +19,9 @@ function readJson<T>(key: string, fallback: T): T {
 }
 
 function starUnlocked(opened: Set<string>, ornaments: Ornament[]) {
-  return ornaments.filter((ornament) => ornament.kind !== "star").every((ornament) => opened.has(ornament.id));
+  const starAt = ornaments.findIndex((ornament) => ornament.kind === "star");
+  const required = starAt < 0 ? ornaments : ornaments.slice(0, starAt);
+  return required.every((ornament) => opened.has(ornament.id));
 }
 
 interface Snowflake {

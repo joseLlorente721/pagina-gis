@@ -179,18 +179,6 @@ export const tree: GiftContent = {
       ],
     },
     {
-      id: "year",
-      label: "Fin de año",
-      color: "gold",
-      kind: "note",
-      kicker: "Medianoche",
-      title: "Fin de año",
-      paragraphs: [
-        "Feliz año, mi amor. Espero que este sea el comienzo de algo muchísimo más maravilloso de lo que ya tenemos.",
-        "Este va a ser un año grandioso, comenzando porque te tengo a ti.",
-      ],
-    },
-    {
       id: "star",
       label: "Regalo",
       color: "gold",
@@ -205,6 +193,18 @@ export const tree: GiftContent = {
         "Gracias por ser parte de mi vida y por permitirme compartir contigo pequeños pedacitos de ella.",
         "Que nunca te falte la magia, ni siquiera cuando termine diciembre.",
         "Tengo un regalo preparado para ti.",
+      ],
+    },
+    {
+      id: "year",
+      label: "Fin de año",
+      color: "gold",
+      kind: "note",
+      kicker: "Medianoche",
+      title: "Fin de año",
+      paragraphs: [
+        "Feliz año, mi amor. Espero que este sea el comienzo de algo muchísimo más maravilloso de lo que ya tenemos.",
+        "Este va a ser un año grandioso, comenzando porque te tengo a ti.",
       ],
     },
   ],
