@@ -131,6 +131,8 @@ export default function Gift({
   const closeRef = useRef<() => void>(() => {});
 
   const [opened, setOpened] = useState(() => new Set<string>());
+  const [preview, setPreview] = useState(() => new Set<string>());
+  const previewRef = useRef(new Set<string>());
   const [answers, setAnswers] = useState<Answers>({});
   const [revealCount, setRevealCount] = useState(1);
   const [index, setIndex] = useState(-1);
@@ -184,7 +186,7 @@ export default function Gift({
   }
 
   useEffect(() => {
-    const savedOpened = new Set(readJson<string[]>(openedKey, []));
+    const savedOpened = storagePrefix === "tree" ? new Set<string>() : new Set(readJson<string[]>(openedKey, []));
     openedRef.current = savedOpened;
     setOpened(savedOpened);
     setAnswers(readJson<Answers>(answersKey, {}));
@@ -201,27 +203,12 @@ export default function Gift({
     (async () => {
       const response = await fetch("/api/opened", { cache: "no-store" });
       if (!response.ok || cancelled) return;
-      let book = (await response.json()) as { ids: string[]; generation: number };
+      const book = (await response.json()) as { ids: string[]; generation: number };
       const localGen = Number(localStorage.getItem(genKey) || 0);
-      const migrated = localStorage.getItem(migratedKey) === "1";
-      if (!migrated && localGen === 0) {
-        const localIds = readJson<string[]>(openedKey, []);
-        if (localIds.length) {
-          const seeded = await fetch("/api/opened", {
-            method: "POST",
-            cache: "no-store",
-            headers: { "content-type": "application/json" },
-            body: JSON.stringify({ ids: localIds }),
-          });
-          if (seeded.ok) book = (await seeded.json()) as { ids: string[]; generation: number };
-        }
-        localStorage.setItem(migratedKey, "1");
-      }
+      localStorage.setItem(migratedKey, "1");
       if (cancelled) return;
       if (book.generation < localGen) return;
-      const ids =
-        book.generation > localGen ? book.ids : [...new Set([...readJson<string[]>(openedKey, []), ...book.ids])];
-      rememberOpened(ids, book.generation);
+      rememberOpened(book.ids, book.generation);
     })().catch(() => undefined);
     return () => {
       cancelled = true;
@@ -247,17 +234,25 @@ export default function Gift({
     image.src = photo?.personalPhoto || "/images/us.jpg";
   }, []);
 
+  function shownOpened(real: Set<string>) {
+    if (storagePrefix === "tree" && adminRef.current && !asHerRef.current) {
+      return new Set([...real, ...previewRef.current]);
+    }
+    return real;
+  }
+
   useEffect(() => {
     if (!hydrated || !treeRef.current) return;
     const view = treeRef.current;
-    view.setOpened(openedRef.current);
-    view.setStarReady(starUnlocked(openedRef.current, ornaments));
+    const shown = shownOpened(openedRef.current);
+    view.setOpened(shown);
+    view.setStarReady(starUnlocked(shown, ornaments));
     const current = indexRef.current >= 0 ? ornaments[indexRef.current] : null;
     if (current) {
       view.setCurrent(current.id);
       view.face(current.id, false);
     }
-  }, [hydrated, treeReady]);
+  }, [hydrated, treeReady, admin, asHer, preview, ornaments]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -323,8 +318,9 @@ export default function Gift({
     if (generation) localStorage.setItem(`${storagePrefix}-opened-generation`, String(generation));
     const view = treeRef.current;
     if (view) {
-      view.setOpened(next);
-      view.setStarReady(starUnlocked(next, ornaments));
+      const shown = shownOpened(next);
+      view.setOpened(shown);
+      view.setStarReady(starUnlocked(shown, ornaments));
     }
   }
 
@@ -358,30 +354,46 @@ export default function Gift({
     }
 
     if (!starLocked) {
-      const nextOpened = new Set(openedRef.current);
-      const firstTime = !nextOpened.has(id);
-      nextOpened.add(id);
-      rememberOpened([...nextOpened]);
-      if (storagePrefix === "tree") {
-        void fetch("/api/opened", {
-          method: "POST",
-          cache: "no-store",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ id }),
-        })
-          .then(async (response) => {
-            if (!response.ok) return;
-            const book = (await response.json()) as { ids: string[]; generation: number };
-            const genKey = `${storagePrefix}-opened-generation`;
-            const localGen = Number(localStorage.getItem(genKey) || 0);
-            if (book.generation < localGen) return;
-            const ids = book.generation > localGen ? book.ids : [...new Set([...nextOpened, ...book.ids])];
-            rememberOpened(ids, book.generation);
+      const previewing = storagePrefix === "tree" && adminRef.current && !asHerRef.current;
+      if (previewing) {
+        const nextPreview = new Set(previewRef.current);
+        const firstTime = !nextPreview.has(id) && !openedRef.current.has(id);
+        nextPreview.add(id);
+        previewRef.current = nextPreview;
+        setPreview(nextPreview);
+        const view = treeRef.current;
+        if (view) {
+          const shown = shownOpened(openedRef.current);
+          view.setOpened(shown);
+          view.setStarReady(starUnlocked(shown, ornaments));
+        }
+        if (ornament.kind === "star" && firstTime && !options.quiet) burst();
+        if (!options.quiet) playChime(ornament.kind === "star" ? "star" : "ball");
+      } else {
+        const nextOpened = new Set(openedRef.current);
+        const firstTime = !nextOpened.has(id);
+        nextOpened.add(id);
+        rememberOpened([...nextOpened]);
+        if (storagePrefix === "tree") {
+          void fetch("/api/opened", {
+            method: "POST",
+            cache: "no-store",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ id }),
           })
-          .catch(() => undefined);
+            .then(async (response) => {
+              if (!response.ok) return;
+              const book = (await response.json()) as { ids: string[]; generation: number };
+              const genKey = `${storagePrefix}-opened-generation`;
+              const localGen = Number(localStorage.getItem(genKey) || 0);
+              if (book.generation < localGen) return;
+              rememberOpened(book.ids, book.generation);
+            })
+            .catch(() => undefined);
+        }
+        if (ornament.kind === "star" && firstTime && !options.quiet) burst();
+        if (!options.quiet) playChime(ornament.kind === "star" ? "star" : "ball");
       }
-      if (ornament.kind === "star" && firstTime && !options.quiet) burst();
-      if (!options.quiet) playChime(ornament.kind === "star" ? "star" : "ball");
     } else if (!options.quiet) {
       playChime("locked");
     }
@@ -439,7 +451,9 @@ export default function Gift({
       ornament.kind === "star" &&
       !starUnlocked(opened, ornaments),
   );
-  const found = ornaments.filter((item) => item.kind !== "star" && opened.has(item.id)).length;
+  const shownOpenedNow =
+    storagePrefix === "tree" && admin && !asHer ? new Set([...opened, ...preview]) : opened;
+  const found = ornaments.filter((item) => item.kind !== "star" && shownOpenedNow.has(item.id)).length;
   const progress = ornament
     ? `${ornament.label} · ${found} de ${ornaments.length - 1}`
     : `Gíralo · ${found} de ${ornaments.length - 1}`;
@@ -558,7 +572,7 @@ export default function Gift({
                 answers={answers}
                 revealCount={revealCount}
                 photoReady={photoReady}
-                starLit={starUnlocked(opened, ornaments)}
+                starLit={starUnlocked(shownOpenedNow, ornaments)}
                 index={index}
                 onMove={move}
                 onMissed={() => {
