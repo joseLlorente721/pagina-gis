@@ -6,7 +6,7 @@ import { IM_Fell_English } from "next/font/google";
 const storyBody = IM_Fell_English({
   weight: "400",
   style: ["normal", "italic"],
-  subsets: ["latin", "latin-ext"],
+  subsets: ["latin"],
   variable: "--font-story-body",
   display: "swap",
 });
