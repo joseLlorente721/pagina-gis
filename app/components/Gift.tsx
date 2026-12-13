@@ -331,7 +331,7 @@ export default function Gift({
       return ornament.kind === "star" && !starUnlocked(openedRef.current, ornaments) ? "star" : "";
     }
     if (adminRef.current && !asHerRef.current) return "";
-    const opens = openDateFor(at, ornaments.length);
+    const opens = openDateFor(at, ornaments.length, ornament.id);
     if (opens > todayInBogota()) return "date";
     if (ornament.kind === "star" && !starUnlocked(openedRef.current, ornaments)) return "star";
     return "";
@@ -428,7 +428,7 @@ export default function Gift({
 
   const ornament = index >= 0 ? ornaments[index] : null;
   const freePass = storagePrefix === "tree" && admin && !asHer;
-  const opensOn = ornament && storagePrefix === "tree" ? openDateFor(index, ornaments.length) : "";
+  const opensOn = ornament && storagePrefix === "tree" ? openDateFor(index, ornaments.length, ornament.id) : "";
   const dateLocked = Boolean(ornament && opensOn && opensOn > todayInBogota() && !freePass);
   const locked = Boolean(
     ornament &&

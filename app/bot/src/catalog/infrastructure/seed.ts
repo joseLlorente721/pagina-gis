@@ -179,17 +179,6 @@ export const christmasSeed: TreeCatalog = {
       ],
     },
     {
-      id: "night",
-      label: "Feliz Navidad",
-      color: "amber",
-      kind: "note",
-      kicker: "Un regalo",
-      title: "Feliz Navidad",
-      paragraphs: [
-        "Mi amor, en este día tengo un regalo grandioso para ti. Solo espera a que esté a tu ladito para poder dártelo…",
-      ],
-    },
-    {
       id: "year",
       label: "Fin de año",
       color: "gold",

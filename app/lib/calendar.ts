@@ -12,7 +12,8 @@ const REGULAR_DAYS = [
 
 const EXTRA_DAY = "2026-12-31";
 
-export function openDateFor(index: number, total: number) {
+export function openDateFor(index: number, total: number, id?: string) {
+  if (id === "year") return EXTRA_DAY;
   if (index < 0 || total <= 1) return EXTRA_DAY;
   if (index >= total - 1) return EXTRA_DAY;
   if (index < REGULAR_DAYS.length) return REGULAR_DAYS[index];

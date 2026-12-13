@@ -76,7 +76,17 @@ function NewYear({ kicker, title, paragraphs, nav }: { kicker: string; title: st
   );
 }
 
-function ChristmasGift({ title, body, nav }: { title: string; body: string; nav: ReactNode }) {
+function ChristmasGift({
+  kicker,
+  title,
+  paragraphs,
+  nav,
+}: {
+  kicker?: string;
+  title: string;
+  paragraphs: string[];
+  nav: ReactNode;
+}) {
   const [step, setStep] = useState(0);
   const giftRef = useRef<HTMLButtonElement>(null);
   const open = step >= 4;
@@ -122,8 +132,13 @@ function ChristmasGift({ title, body, nav }: { title: string; body: string; nav:
       </button>
       {open ? (
         <div className="unwrap-note">
+          {kicker ? <p className="kicker">{kicker}</p> : null}
           <h2>{title}</h2>
-          <p>{body}</p>
+          {paragraphs.map((paragraph, paragraphIndex) => (
+            <p key={paragraph} className={paragraphIndex === paragraphs.length - 1 ? "present-close" : undefined}>
+              {paragraph}
+            </p>
+          ))}
         </div>
       ) : (
         <p className="unwrap-hint">{hint}</p>
@@ -590,38 +605,18 @@ export default function Card({
     );
   }
 
-  if (ornament.id === "night") {
-    const [body] = paragraphsOf(ornament, say);
-    return <ChristmasGift title={say(ornament.title || "")} body={body || ""} nav={nav} />;
-  }
-
   if (ornament.id === "year") {
     return <NewYear kicker={ornament.kicker || ""} title={say(ornament.title || "")} paragraphs={paragraphs} nav={nav} />;
   }
 
   if (ornament.kind === "star") {
     return (
-      <article className="card kind-present">
-        <div className="present" aria-hidden="true">
-          <div className="present-lid">
-            <span className="present-bow" />
-            <span className="present-knot" />
-          </div>
-          <div className="present-box">
-            <span className="present-ribbon" />
-          </div>
-        </div>
-        <div className="present-note">
-          <p className="kicker">{ornament.kicker}</p>
-          <h2>{say(ornament.title || "")}</h2>
-          {paragraphs.map((paragraph, paragraphIndex) => (
-            <p key={paragraph} className={paragraphIndex === paragraphs.length - 1 ? "present-close" : undefined}>
-              {paragraph}
-            </p>
-          ))}
-        </div>
-        {nav}
-      </article>
+      <ChristmasGift
+        kicker={ornament.kicker}
+        title={say(ornament.title || "")}
+        paragraphs={paragraphs}
+        nav={nav}
+      />
     );
   }
 
