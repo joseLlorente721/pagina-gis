@@ -625,7 +625,6 @@ export default function Card({
     );
   }
 
-  let leadUsed = false;
   const story = ornament.id === "story";
   const wish = ornament.id === "wish";
 
@@ -640,8 +639,6 @@ export default function Card({
       ) : null}
       {paragraphs.map((paragraph, paragraphIndex) => {
         const greeting = herName && paragraph === `${herName},`;
-        const useLead = ornament.kind === "letter" && !greeting && !leadUsed && paragraph.length > 40;
-        if (useLead) leadUsed = true;
         const className = wish
           ? paragraphIndex === paragraphs.length - 1
             ? "wish-close"
@@ -650,9 +647,7 @@ export default function Card({
             ? "story-lead"
             : greeting
               ? "greeting"
-              : useLead
-                ? "lead"
-                : undefined;
+              : undefined;
         return (
           <p key={paragraph} className={className}>
             {story ? <StoryInk text={paragraph} /> : paragraph}
@@ -660,7 +655,7 @@ export default function Card({
         );
       })}
       {yourName && ornament.sign ? <p className="sign">{say(ornament.sign)}</p> : null}
-      {ornament.kind !== "star" && starLit ? <p className="note">{content.finaleNote}</p> : null}
+      {starLit ? <p className="note">{content.finaleNote}</p> : null}
       {nav}
     </article>
   );
