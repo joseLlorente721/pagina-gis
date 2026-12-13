@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { tree } from "../lib/content";
 import type { Answers, GiftContent, Ornament, Question } from "../lib/types";
 
@@ -24,6 +24,112 @@ function StoryInk({ text }: { text: string }) {
       <span className="story-ink">{mark}</span>
       {text.slice(at + mark.length)}
     </>
+  );
+}
+
+const SPARKS = [
+  { x: -70, y: -18, delay: "0s", star: true },
+  { x: 64, y: -30, delay: "0.04s", star: false },
+  { x: -24, y: -64, delay: "0.02s", star: true },
+  { x: 28, y: -72, delay: "0.08s", star: false },
+  { x: -78, y: 16, delay: "0.06s", star: false },
+  { x: 76, y: 8, delay: "0.03s", star: true },
+  { x: -46, y: -42, delay: "0.1s", star: false },
+  { x: 48, y: -14, delay: "0.05s", star: true },
+  { x: 6, y: -78, delay: "0.07s", star: false },
+  { x: -10, y: 28, delay: "0.09s", star: true },
+];
+
+const BURSTS = [
+  { x: "20%", rise: "-112px", delay: "0s", color: "#ffe08a" },
+  { x: "74%", rise: "-128px", delay: "0.85s", color: "#fda4af" },
+  { x: "46%", rise: "-96px", delay: "1.55s", color: "#9ad7ff" },
+];
+const RAYS = [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330];
+
+function NewYear({ kicker, title, paragraphs, nav }: { kicker: string; title: string; paragraphs: string[]; nav: ReactNode }) {
+  return (
+    <article className="card kind-year">
+      <div className="fireworks" aria-hidden="true">
+        {BURSTS.map((burst) => (
+          <span
+            key={burst.x}
+            className="burst"
+            style={{ "--x": burst.x, "--rise": burst.rise, "--d": burst.delay, "--c": burst.color } as CSSProperties}
+          >
+            <span className="rocket" />
+            <span className="boom">
+              {RAYS.map((angle) => (
+                <i key={angle} style={{ "--a": `${angle}deg` } as CSSProperties} />
+              ))}
+            </span>
+          </span>
+        ))}
+      </div>
+      <p className="kicker">{kicker}</p>
+      <h2>{title}</h2>
+      {paragraphs.map((paragraph) => (
+        <p key={paragraph}>{paragraph}</p>
+      ))}
+      {nav}
+    </article>
+  );
+}
+
+function ChristmasGift({ title, body, nav }: { title: string; body: string; nav: ReactNode }) {
+  const [step, setStep] = useState(0);
+  const giftRef = useRef<HTMLButtonElement>(null);
+  const open = step >= 4;
+  const hint = step === 0 ? "Tócalo" : step === 1 ? "Otra vez" : "Ya casi";
+
+  useEffect(() => {
+    const gift = giftRef.current;
+    if (!gift || step === 0) return;
+    gift.classList.remove("is-shaking");
+    void gift.offsetWidth;
+    gift.classList.add("is-shaking");
+  }, [step]);
+
+  return (
+    <article className={`card kind-unwrap${open ? " is-open" : ""}`}>
+      <button
+        ref={giftRef}
+        type="button"
+        className={`unwrap is-step-${Math.min(step, 4)}`}
+        aria-label={open ? "Regalo abierto" : "Abrir el regalo"}
+        onClick={() => {
+          if (!open) setStep((current) => current + 1);
+        }}
+      >
+        <span className="unwrap-lid">
+          <span className="unwrap-bow" />
+          <span className="unwrap-knot" />
+        </span>
+        <span className="unwrap-box">
+          <span className="unwrap-ribbon" />
+        </span>
+        {open ? (
+          <span className="unwrap-sparks" aria-hidden="true">
+            {SPARKS.map((spark) => (
+              <span
+                key={`${spark.x}-${spark.y}`}
+                className={spark.star ? "unwrap-spark is-star" : "unwrap-spark"}
+                style={{ "--sx": `${spark.x}px`, "--sy": `${spark.y}px`, animationDelay: spark.delay } as CSSProperties}
+              />
+            ))}
+          </span>
+        ) : null}
+      </button>
+      {open ? (
+        <div className="unwrap-note">
+          <h2>{title}</h2>
+          <p>{body}</p>
+        </div>
+      ) : (
+        <p className="unwrap-hint">{hint}</p>
+      )}
+      {nav}
+    </article>
   );
 }
 
@@ -484,6 +590,15 @@ export default function Card({
     );
   }
 
+  if (ornament.id === "night") {
+    const [body] = paragraphsOf(ornament, say);
+    return <ChristmasGift title={say(ornament.title || "")} body={body || ""} nav={nav} />;
+  }
+
+  if (ornament.id === "year") {
+    return <NewYear kicker={ornament.kicker || ""} title={say(ornament.title || "")} paragraphs={paragraphs} nav={nav} />;
+  }
+
   if (ornament.kind === "star") {
     return (
       <article className="card kind-present">
@@ -512,9 +627,10 @@ export default function Card({
 
   let leadUsed = false;
   const story = ornament.id === "story";
+  const wish = ornament.id === "wish";
 
   return (
-    <article className={`card kind-${ornament.kind}${story ? " kind-story" : ""}`}>
+    <article className={`card kind-${ornament.kind}${story ? " kind-story" : ""}${wish ? " kind-wish" : ""}`}>
       <p className="kicker">{ornament.kicker}</p>
       <h2>{say(ornament.title || "")}</h2>
       {ornament.image ? (
@@ -526,7 +642,17 @@ export default function Card({
         const greeting = herName && paragraph === `${herName},`;
         const useLead = ornament.kind === "letter" && !greeting && !leadUsed && paragraph.length > 40;
         if (useLead) leadUsed = true;
-        const className = story && paragraphIndex === 0 ? "story-lead" : greeting ? "greeting" : useLead ? "lead" : undefined;
+        const className = wish
+          ? paragraphIndex === paragraphs.length - 1
+            ? "wish-close"
+            : "wish-line"
+          : story && paragraphIndex === 0
+            ? "story-lead"
+            : greeting
+              ? "greeting"
+              : useLead
+                ? "lead"
+                : undefined;
         return (
           <p key={paragraph} className={className}>
             {story ? <StoryInk text={paragraph} /> : paragraph}
