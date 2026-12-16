@@ -216,6 +216,37 @@ export default function Gift({
   }, [hydrated, openedKey, ornaments, storagePrefix]);
 
   useEffect(() => {
+    if (!hydrated || storagePrefix !== "tree") return;
+    let cancelled = false;
+    (async () => {
+      const response = await fetch("/api/letters", { cache: "no-store" });
+      if (!response.ok || cancelled) return;
+      const book = (await response.json()) as { answers?: Answers };
+      const remote = book.answers || {};
+      const local = readJson<Answers>(answersKey, {});
+      const merged = { ...local, ...remote };
+      if (cancelled) return;
+      setAnswers(merged);
+      localStorage.setItem(answersKey, JSON.stringify(merged));
+      await Promise.all(
+        Object.entries(local)
+          .filter(([id, value]) => value && remote[id] !== value)
+          .map(([id, value]) =>
+            fetch("/api/letters", {
+              method: "POST",
+              cache: "no-store",
+              headers: { "content-type": "application/json" },
+              body: JSON.stringify({ id, value }),
+            }).catch(() => undefined),
+          ),
+      );
+    })().catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [answersKey, hydrated, storagePrefix]);
+
+  useEffect(() => {
     if (storagePrefix !== "tree") return;
     const onShow = (event: PageTransitionEvent) => {
       if (!event.persisted) return;
@@ -589,10 +620,18 @@ export default function Gift({
                   setAnswers(next);
                   localStorage.setItem(answersKey, JSON.stringify(next));
                 }}
-                onSaveAnswer={(id, value) => {
+                onSaveAnswer={async (id, value) => {
                   const next = { ...answers, [id]: value };
                   setAnswers(next);
                   localStorage.setItem(answersKey, JSON.stringify(next));
+                  if (storagePrefix !== "tree") return true;
+                  const response = await fetch("/api/letters", {
+                    method: "POST",
+                    cache: "no-store",
+                    headers: { "content-type": "application/json" },
+                    body: JSON.stringify({ id, value }),
+                  }).catch(() => null);
+                  return Boolean(response?.ok);
                 }}
               />
               </div>

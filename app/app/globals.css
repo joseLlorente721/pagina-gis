@@ -129,15 +129,15 @@ h2,
 .lede,
 .card {
   font-family: "Edu VIC WA NT Hand", "Segoe Print", cursive;
-  font-weight: 500;
+  font-weight: 700;
 }
 
 h1 {
   margin: 4px 0 0;
   font-size: clamp(40px, 5vw, 60px);
   font-style: italic;
-  letter-spacing: -0.02em;
-  line-height: 0.95;
+  letter-spacing: 0.01em;
+  line-height: 1.05;
 }
 
 .lede {
@@ -941,15 +941,16 @@ button.menu-card.is-locked:disabled {
 
 .card h2 {
   margin: 8px 0 12px;
-  font-size: clamp(36px, 4vw, 48px);
-  line-height: 0.95;
-  letter-spacing: -0.02em;
+  font-size: clamp(42px, 5vw, 56px);
+  line-height: 1.05;
+  letter-spacing: 0.02em;
 }
 
 .card p {
   margin: 0 0 12px;
-  font-size: 16.5px;
-  line-height: 1.55;
+  font-size: 22px;
+  line-height: 1.45;
+  letter-spacing: 0.01em;
 }
 
 .card .figure {
@@ -1886,8 +1887,21 @@ textarea {
 }
 
 .santa-letter textarea {
-  min-height: 140px;
+  min-height: 160px;
+}
+
+.santa-letter textarea,
+.santa-kept {
   font-family: "Edu VIC WA NT Hand", "Segoe Print", cursive;
+  font-weight: 700;
+  font-size: 24px;
+  letter-spacing: 0.02em;
+  line-height: 1.45;
+}
+
+.santa-kept {
+  margin: 4px 0 14px;
+  white-space: pre-wrap;
 }
 
 .row {

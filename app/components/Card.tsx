@@ -350,38 +350,45 @@ function Nav({ index, noun, onMove }: { index: number; noun: string; onMove: (de
   );
 }
 
-function SantaLetter({ saved, onSave }: { saved: string; onSave: (id: string, value: string) => void }) {
+function SantaLetter({ saved, onSave }: { saved: string; onSave: (id: string, value: string) => void | Promise<boolean | void> }) {
   const [value, setValue] = useState(saved || "");
-  const [done, setDone] = useState(Boolean((saved || "").trim()));
+  const [kept, setKept] = useState(saved || "");
+  const [where, setWhere] = useState<"server" | "phone" | "">((saved || "").trim() ? "server" : "");
+
+  useEffect(() => {
+    setKept(saved || "");
+    setValue((current) => (current.trim() ? current : saved || ""));
+    if ((saved || "").trim()) setWhere("server");
+  }, [saved]);
 
   return (
     <form
       className="ask santa-letter"
-      onSubmit={(event) => {
+      onSubmit={async (event) => {
         event.preventDefault();
         const next = value.trim();
         if (!next) return;
-        onSave("santa", next);
-        setDone(true);
+        const stored = await onSave("santa", next);
+        setKept(next);
+        setWhere(stored === false ? "phone" : "server");
       }}
     >
       <label htmlFor="santa">
         Déjame aquí tu pequeña carta para Santa. ¿Cómo sería tu Navidad perfecta? ¿Cuál crees que es el mejor regalo?
       </label>
+      {kept ? <p className="santa-kept">{kept}</p> : null}
       <textarea
         id="santa"
         value={value}
         placeholder="Escríbela aquí…"
-        onChange={(event) => {
-          setValue(event.target.value);
-          setDone(false);
-        }}
+        onChange={(event) => setValue(event.target.value)}
       />
       <div className="row">
         <button className="solid" type="submit">
           Guardar
         </button>
-        {done ? <span className="saved">Guardado en este teléfono.</span> : null}
+        {where === "server" ? <span className="saved">Queda en la bola.</span> : null}
+        {where === "phone" ? <span className="saved">Guardado en este teléfono.</span> : null}
       </div>
     </form>
   );
@@ -449,7 +456,7 @@ export default function Card({
   starLit: boolean;
   index: number;
   onMove: (delta: number) => void;
-  onSaveAnswer: (id: string, value: string) => void;
+  onSaveAnswer: (id: string, value: string) => void | Promise<boolean | void>;
   onReveal: () => void;
   onChoose: (id: string) => void;
   onMissed: () => void;
