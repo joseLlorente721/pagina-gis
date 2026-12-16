@@ -128,7 +128,7 @@ h2,
 .sign,
 .lede,
 .card {
-  font-family: var(--font-hand), "Segoe Print", cursive;
+  font-family: "Edu VIC WA NT Hand", "Segoe Print", cursive;
   font-weight: 500;
 }
 
@@ -1887,7 +1887,7 @@ textarea {
 
 .santa-letter textarea {
   min-height: 140px;
-  font-family: var(--font-hand), "Segoe Print", cursive;
+  font-family: "Edu VIC WA NT Hand", "Segoe Print", cursive;
 }
 
 .row {
