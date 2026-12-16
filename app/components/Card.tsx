@@ -41,16 +41,16 @@ const SPARKS = [
 ];
 
 const BURSTS = [
-  { x: "20%", rise: "-112px", delay: "0s", color: "#ffe08a" },
-  { x: "74%", rise: "-128px", delay: "0.85s", color: "#fda4af" },
-  { x: "46%", rise: "-96px", delay: "1.55s", color: "#9ad7ff" },
+  { x: "18%", rise: "-210px", delay: "0s", color: "#ffe08a" },
+  { x: "72%", rise: "-240px", delay: "0.85s", color: "#fda4af" },
+  { x: "46%", rise: "-180px", delay: "1.55s", color: "#9ad7ff" },
 ];
 const RAYS = [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330];
 
 function NewYear({ kicker, title, paragraphs, nav }: { kicker: string; title: string; paragraphs: string[]; nav: ReactNode }) {
   return (
     <article className="card kind-year">
-      <div className="fireworks" aria-hidden="true">
+      <div className="fireworks" role="img" aria-label="Fuegos artificiales de fin de año">
         {BURSTS.map((burst) => (
           <span
             key={burst.x}
@@ -347,6 +347,43 @@ function Nav({ index, noun, onMove }: { index: number; noun: string; onMove: (de
         </button>
       )}
     </div>
+  );
+}
+
+function SantaLetter({ saved, onSave }: { saved: string; onSave: (id: string, value: string) => void }) {
+  const [value, setValue] = useState(saved || "");
+  const [done, setDone] = useState(Boolean((saved || "").trim()));
+
+  return (
+    <form
+      className="ask santa-letter"
+      onSubmit={(event) => {
+        event.preventDefault();
+        const next = value.trim();
+        if (!next) return;
+        onSave("santa", next);
+        setDone(true);
+      }}
+    >
+      <label htmlFor="santa">
+        Déjame aquí tu pequeña carta para Santa. ¿Cómo sería tu Navidad perfecta? ¿Cuál crees que es el mejor regalo?
+      </label>
+      <textarea
+        id="santa"
+        value={value}
+        placeholder="Escríbela aquí…"
+        onChange={(event) => {
+          setValue(event.target.value);
+          setDone(false);
+        }}
+      />
+      <div className="row">
+        <button className="solid" type="submit">
+          Guardar
+        </button>
+        {done ? <span className="saved">Guardado en este teléfono.</span> : null}
+      </div>
+    </form>
   );
 }
 
@@ -650,6 +687,7 @@ export default function Card({
         );
       })}
       {yourName && ornament.sign ? <p className="sign">{say(ornament.sign)}</p> : null}
+      {ornament.id === "december" ? <SantaLetter saved={answers.santa || ""} onSave={onSaveAnswer} /> : null}
       {starLit ? <p className="note">{content.finaleNote}</p> : null}
       {nav}
     </article>
