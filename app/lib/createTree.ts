@@ -644,7 +644,7 @@ function addGifts(pivot: THREE.Group, interactive: boolean): GiftBox[] {
   const gifts = [
     { id: "christmas", wrap: 0xd0123a, ribbon: 0xffd56a },
     { id: "coupon", wrap: 0x2f6bff, ribbon: 0xfff4e4 },
-    { id: "story", wrap: 0x1fa85a, ribbon: 0xff4d6a },
+    { id: "later", wrap: 0x1fa85a, ribbon: 0xff4d6a },
   ];
   const specs = [
     { x: -0.55, z: 0.72, w: 0.38, h: 0.28, d: 0.32 },

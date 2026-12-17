@@ -47,7 +47,7 @@ export default function FloorPresents({
               </div>
               {redeemed ? <p className="note">Cuando quieras. El día lo eliges tú.</p> : null}
             </article>
-          ) : (
+          ) : active.kind === "empty" ? null : (
             <article className="card">
               <p className="kicker">{active.kicker}</p>
               <h2>{active.title}</h2>

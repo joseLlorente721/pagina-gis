@@ -493,11 +493,12 @@ export default function Gift({
     if (!gift) return;
     const shut = !(storagePrefix === "tree" && admin && !asHer) && gift.opens > todayInBogota();
     const show = () => {
+      if (gift.kind === "empty") return;
       if (gift.ornamentId) void open(gift.ornamentId);
       else openFloor(gift.id);
     };
     if (shut) {
-      show();
+      openFloor(gift.id);
       return;
     }
     const view = treeRef.current;
