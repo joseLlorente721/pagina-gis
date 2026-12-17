@@ -669,9 +669,22 @@ export default function Gift({
           {storagePrefix === "tree" ? (
             <FloorPresents
               gifts={floorGifts}
-              activeId={floorId || ornament?.id || ""}
+              activeId={floorId}
+              answers={answers}
               locked={(gift) => !freePass && gift.opens > todayInBogota()}
               onOpen={openFloor}
+              onSave={(id, value) => {
+                const next = { ...answers, [id]: value };
+                setAnswers(next);
+                localStorage.setItem(answersKey, JSON.stringify(next));
+                if (storagePrefix !== "tree") return;
+                void fetch("/api/letters", {
+                  method: "POST",
+                  cache: "no-store",
+                  headers: { "content-type": "application/json" },
+                  body: JSON.stringify({ id, value }),
+                }).catch(() => undefined);
+              }}
             />
           ) : null}
         </div>

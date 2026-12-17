@@ -643,7 +643,7 @@ function makeStar(gold: THREE.MeshStandardMaterial) {
 function addGifts(pivot: THREE.Group, interactive: boolean): GiftBox[] {
   const gifts = [
     { id: "christmas", wrap: 0xd0123a, ribbon: 0xffd56a },
-    { id: "round", wrap: 0x2f6bff, ribbon: 0xfff4e4 },
+    { id: "coupon", wrap: 0x2f6bff, ribbon: 0xfff4e4 },
     { id: "story", wrap: 0x1fa85a, ribbon: 0xff4d6a },
   ];
   const specs = [

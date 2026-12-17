@@ -7,19 +7,20 @@ export type FloorGift = {
   label: string;
   kicker?: string;
   title?: string;
-  kind: "tree" | "unwrap";
+  kind: "tree" | "unwrap" | "coupon";
   paragraphs?: string[];
 };
 
 export const floorGifts: FloorGift[] = [
   {
-    id: "round",
-    ornamentId: "round",
+    id: "coupon",
     opens: "2026-12-18",
     size: "small",
     tone: "berry",
     label: "18",
-    kind: "tree",
+    kicker: "Un cupón",
+    title: "Una cita",
+    kind: "coupon",
   },
   {
     id: "story",
