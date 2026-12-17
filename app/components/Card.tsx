@@ -76,7 +76,7 @@ function NewYear({ kicker, title, paragraphs, nav }: { kicker: string; title: st
   );
 }
 
-function ChristmasGift({
+export function ChristmasGift({
   kicker,
   title,
   paragraphs,

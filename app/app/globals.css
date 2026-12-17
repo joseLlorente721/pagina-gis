@@ -794,9 +794,172 @@ button.menu-card.is-locked:disabled {
   outline: none;
 }
 
+.wander.is-raised {
+  bottom: 132px;
+}
+
+.wander button {
+  width: 92px;
+  height: 40px;
+  border: 0;
+  background: none;
+  padding: 0;
+}
+
 .wander-copy {
   min-width: 150px;
   text-align: center;
+}
+
+.arrow-mark {
+  display: block;
+  width: 92px;
+  height: 36px;
+}
+
+.arrow-mark.is-right {
+  transform: scaleX(-1);
+}
+
+.arrow-stem,
+.arrow-vein {
+  fill: none;
+  stroke: #d7fff6;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+.arrow-leaf {
+  fill: #f0c56a;
+  stroke: #fff6df;
+  stroke-width: 1.6;
+}
+
+.floor-gifts {
+  position: absolute;
+  left: 50%;
+  bottom: 8px;
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+  gap: 22px;
+  transform: translateX(-50%);
+}
+
+.floor-gift {
+  position: relative;
+  width: 74px;
+  margin: 0;
+  padding: 0 0 18px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.floor-gift.is-large {
+  width: 132px;
+}
+
+.floor-lid,
+.floor-box {
+  display: block;
+}
+
+.floor-lid {
+  position: relative;
+  height: 16px;
+  margin: 0 -4px;
+  border-radius: 5px;
+  background: #f4e7c4;
+  box-shadow: 0 8px 14px rgba(0, 0, 0, 0.22);
+}
+
+.floor-gift.is-large .floor-lid {
+  height: 24px;
+}
+
+.floor-bow {
+  position: absolute;
+  left: 50%;
+  top: -9px;
+  width: 22px;
+  height: 16px;
+  transform: translateX(-50%);
+  background: #fff8ea;
+  clip-path: polygon(50% 100%, 0 42%, 20% 0, 50% 38%, 80% 0, 100% 42%);
+}
+
+.floor-gift.is-large .floor-bow {
+  width: 34px;
+  height: 22px;
+  top: -12px;
+}
+
+.floor-box {
+  position: relative;
+  height: 46px;
+  border-radius: 0 0 8px 8px;
+  background: linear-gradient(#d45362, #8d2436);
+  box-shadow:
+    inset 0 0 0 2px rgba(255, 255, 255, 0.28),
+    0 12px 18px rgba(0, 0, 0, 0.28);
+}
+
+.floor-gift.is-large .floor-box {
+  height: 78px;
+}
+
+.floor-gift.is-pine .floor-box {
+  background: linear-gradient(#2f9a62, #14643c);
+}
+
+.floor-gift.is-gold .floor-box,
+.floor-gift.is-gold .floor-lid {
+  background: linear-gradient(#ffe7a1, #e0aa3d);
+}
+
+.floor-box::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 10px;
+  transform: translateX(-50%);
+  background: rgba(255, 248, 230, 0.9);
+}
+
+.floor-gift.is-large .floor-box::before {
+  width: 16px;
+}
+
+.floor-day {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  color: #f6f1e8;
+  font-family: var(--font-abel), "Avenir Next", sans-serif;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-align: center;
+}
+
+.kind-coupon .coupon-ticket {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+  padding: 14px 16px;
+  border: 1px dashed rgba(122, 74, 96, 0.45);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.45);
+}
+
+.kind-coupon .coupon-ticket p {
+  margin: 0;
+  font-size: 22px;
 }
 
 #progress {

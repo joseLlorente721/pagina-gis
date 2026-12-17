@@ -179,23 +179,6 @@ export const christmasSeed: TreeCatalog = {
       ],
     },
     {
-      id: "star",
-      label: "Regalo",
-      color: "gold",
-      kind: "star",
-      kicker: "Para ti",
-      title: "¡Feliz Navidad! 🎄❤️",
-      lockedTitle: "El regalo espera",
-      lockedBody: "Todavía quedan bolas en el árbol. Este se abre cuando hayas pasado por las demás.",
-      paragraphs: [
-        "Hoy quiero desearte una noche llena de tranquilidad, alegría, abrazos sinceros y momentos que te hagan feliz.",
-        "Ojalá la vida te regale muchísimas razones para sonreír, sueños que se hagan realidad y personas que sepan cuidar ese corazón tan bonito que tienes.",
-        "Gracias por ser parte de mi vida y por permitirme compartir contigo pequeños pedacitos de ella.",
-        "Que nunca te falte la magia, ni siquiera cuando termine diciembre.",
-        "Tengo un regalo preparado para ti.",
-      ],
-    },
-    {
       id: "year",
       label: "Fin de año",
       color: "gold",

@@ -4,8 +4,10 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type ComponentType } from "react";
 import Card from "./Card";
 import CardBot from "./CardBot";
+import FloorPresents from "./FloorPresents";
 import TreeScene from "./TreeScene";
 import { openDateFor, spanishDate, todayInBogota } from "../lib/calendar";
+import { floorGifts } from "../lib/floor-gifts";
 import { tree } from "../lib/content";
 import type { Answers, GiftContent, Ornament, SceneProps, SceneView } from "../lib/types";
 
@@ -104,6 +106,17 @@ function useMemories(enabled: boolean) {
   return memories;
 }
 
+function ArrowMark({ dir }: { dir: "left" | "right" }) {
+  return (
+    <svg className={`arrow-mark${dir === "right" ? " is-right" : ""}`} viewBox="0 0 92 36" aria-hidden="true">
+      <path className="arrow-stem" d="M80 18H22" />
+      <path className="arrow-leaf" d="M34 18c-8-11-18-11-26 0 8 11 18 11 26 0z" />
+      <path className="arrow-vein" d="M20 9c7 4 10 7 12 9" />
+      <path className="arrow-vein" d="M20 27c7-4 10-7 12-9" />
+    </svg>
+  );
+}
+
 export default function Gift({
   content = tree,
   Scene = TreeScene,
@@ -133,6 +146,7 @@ export default function Gift({
   const [opened, setOpened] = useState(() => new Set<string>());
   const [preview, setPreview] = useState(() => new Set<string>());
   const previewRef = useRef(new Set<string>());
+  const [floorId, setFloorId] = useState("");
   const [answers, setAnswers] = useState<Answers>({});
   const [revealCount, setRevealCount] = useState(1);
   const [index, setIndex] = useState(-1);
@@ -367,6 +381,7 @@ export default function Gift({
   }
 
   async function reveal(id: string, options: { quiet?: boolean } = {}) {
+    setFloorId("");
     const ornament = ornaments.find((item) => item.id === id);
     if (!ornament) return "error" as const;
     const at = ornaments.findIndex((item) => item.id === id);
@@ -453,6 +468,15 @@ export default function Gift({
   }
   closeRef.current = closeCard;
 
+  function openFloor(id: string) {
+    if (!id) {
+      setFloorId("");
+      return;
+    }
+    closeCard();
+    setFloorId(id);
+  }
+
   async function move(delta: number) {
     if (openingRef.current || ornaments.length === 0) return;
     openingRef.current = true;
@@ -485,9 +509,10 @@ export default function Gift({
   const shownOpenedNow =
     storagePrefix === "tree" && admin && !asHer ? new Set([...opened, ...preview]) : opened;
   const found = ornaments.filter((item) => item.kind !== "star" && shownOpenedNow.has(item.id)).length;
+  const steps = Math.max(ornaments.filter((item) => item.kind !== "star").length, 1);
   const progress = ornament
-    ? `${ornament.label} · ${found} de ${ornaments.length - 1}`
-    : `Gíralo · ${found} de ${ornaments.length - 1}`;
+    ? `${ornament.label} · ${found} de ${steps}`
+    : `Gíralo · ${found} de ${steps}`;
 
   return (
     <div className={catalog.sky === "birthday" ? "sky sky-birthday gift-sky" : "sky gift-sky"}>
@@ -568,24 +593,52 @@ export default function Gift({
           <Scene
             ornaments={ornaments}
             sceneLabel={catalog.sceneLabel}
-            onPick={(id) => open(id)}
+            onPick={(id) => {
+              if (storagePrefix === "tree" && id === "star") {
+                openFloor("christmas");
+                return;
+              }
+              void open(id);
+            }}
             onReady={(view) => {
               treeRef.current = view;
               setTreeReady(Boolean(view));
             }}
           />
-          <div className="wander">
-            <button type="button" aria-label={`${noun.charAt(0).toUpperCase()}${noun.slice(1)} anterior`} onClick={() => move(-1)}>
-              <span aria-hidden="true">←</span>
-            </button>
-            <div className="wander-copy">
-              <p>{progress}</p>
-              <p className="keyhint">{catalog.hint}</p>
+          {!ornament && !floorId ? (
+            <div className={storagePrefix === "tree" ? "wander is-raised" : "wander"}>
+              <button type="button" aria-label={`${noun.charAt(0).toUpperCase()}${noun.slice(1)} anterior`} onClick={() => move(-1)}>
+                <ArrowMark dir="left" />
+              </button>
+              <div className="wander-copy">
+                <p>{progress}</p>
+                <p className="keyhint">{catalog.hint}</p>
+              </div>
+              <button type="button" aria-label={`Siguiente ${noun}`} onClick={() => move(1)}>
+                <ArrowMark dir="right" />
+              </button>
             </div>
-            <button type="button" aria-label={`Siguiente ${noun}`} onClick={() => move(1)}>
-              <span aria-hidden="true">→</span>
-            </button>
-          </div>
+          ) : null}
+          {storagePrefix === "tree" ? (
+            <FloorPresents
+              gifts={floorGifts}
+              activeId={floorId}
+              locked={(gift) => !freePass && gift.opens > todayInBogota()}
+              redeemed={answers["coupon-date"] === "cobrado"}
+              onOpen={openFloor}
+              onRedeem={() => {
+                const next = { ...answers, "coupon-date": "cobrado" };
+                setAnswers(next);
+                localStorage.setItem(answersKey, JSON.stringify(next));
+                void fetch("/api/letters", {
+                  method: "POST",
+                  cache: "no-store",
+                  headers: { "content-type": "application/json" },
+                  body: JSON.stringify({ id: "coupon-date", value: "cobrado" }),
+                });
+              }}
+            />
+          ) : null}
         </div>
 
         {ornament ? (
