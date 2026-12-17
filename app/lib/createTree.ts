@@ -7,6 +7,19 @@ interface TreeOptions {
   onPick: (id: string) => void;
   label: HTMLElement | null;
   antialias?: boolean;
+  interactiveGifts?: boolean;
+}
+
+interface GiftBox {
+  id: string;
+  root: THREE.Group;
+  shake: THREE.Group;
+  lid: THREE.Group;
+  sparks: { mesh: THREE.Mesh; dir: THREE.Vector3 }[];
+  opened: boolean;
+  playing: boolean;
+  started: number;
+  onDone: (() => void) | null;
 }
 
 interface TreeEntry {
@@ -150,7 +163,7 @@ export function createTreeView(canvas: HTMLCanvasElement, options: TreeOptions):
     bulbs.push(bulb);
   }
 
-  addGifts(pivot);
+  const giftBoxes = addGifts(pivot, options.interactiveGifts === true);
   const snow = new THREE.Mesh(new THREE.CircleGeometry(1.7, 48), snowMat);
   snow.rotation.x = -Math.PI / 2;
   snow.position.y = 0.01;
@@ -343,6 +356,9 @@ export function createTreeView(canvas: HTMLCanvasElement, options: TreeOptions):
     for (const entry of entries) {
       if (entry.holder.visible) consider(entry.holder, entry.id);
     }
+    for (const gift of giftBoxes) {
+      if (gift.id) consider(gift.root, gift.id);
+    }
     if (star.visible) consider(star, "star");
     return bestId;
   }
@@ -446,6 +462,37 @@ export function createTreeView(canvas: HTMLCanvasElement, options: TreeOptions):
       label.style.top = `${(-world.y * 0.5 + 0.5) * height}px`;
     }
 
+    for (const gift of giftBoxes) {
+      if (!gift.playing) continue;
+      const t = reduceMotion ? 1 : (time - gift.started) / 0.82;
+      const shake = t < 0.42 ? Math.sin(t * 48) * 0.09 * (1 - t / 0.42) : 0;
+      gift.shake.rotation.z = shake;
+      const lift = easeOut(clamp((t - 0.16) / 0.58, 0, 1));
+      gift.lid.rotation.z = lift * 1.15;
+      gift.sparks.forEach((spark, index) => {
+        const flight = easeOut(clamp((t - 0.22 - index * 0.02) / 0.62, 0, 1));
+        spark.mesh.position.copy(spark.dir).multiplyScalar(flight * 0.34);
+        spark.mesh.position.y += 0.22;
+        const fade = flight < 0.18 ? flight / 0.18 : 1 - (flight - 0.18) / 0.82;
+        const material = spark.mesh.material as THREE.MeshStandardMaterial;
+        material.opacity = Math.max(0, fade);
+        spark.mesh.scale.setScalar(Math.max(0.001, fade));
+      });
+      if (t >= 1) {
+        gift.shake.rotation.z = 0;
+        gift.lid.rotation.z = 1.15;
+        gift.playing = false;
+        gift.opened = true;
+        gift.sparks.forEach((spark) => {
+          const material = spark.mesh.material as THREE.MeshStandardMaterial;
+          material.opacity = 0;
+        });
+        const done = gift.onDone;
+        gift.onDone = null;
+        done?.();
+      }
+    }
+
     const glow = starReady ? 0.45 + Math.sin(time * 3) * 0.35 : 0.12;
     starMat.emissiveIntensity = glow;
     const starScale = starReady ? 1 + Math.sin(time * 3) * 0.04 : 1;
@@ -487,6 +534,27 @@ export function createTreeView(canvas: HTMLCanvasElement, options: TreeOptions):
     },
     setStarReady(ready) {
       starReady = ready;
+    },
+    openGift(id, done) {
+      const gift = giftBoxes.find((item) => item.id === id);
+      if (!gift) {
+        done();
+        return;
+      }
+      if (gift.opened) {
+        done();
+        return;
+      }
+      if (gift.playing) return;
+      if (reduceMotion) {
+        gift.lid.rotation.z = 1.15;
+        gift.opened = true;
+        done();
+        return;
+      }
+      gift.playing = true;
+      gift.started = clock.elapsedTime;
+      gift.onDone = done;
     },
     starClientPosition() {
       star.getWorldPosition(world);
@@ -572,31 +640,74 @@ function makeStar(gold: THREE.MeshStandardMaterial) {
   return group;
 }
 
-function addGifts(pivot: THREE.Group) {
+function addGifts(pivot: THREE.Group, interactive: boolean): GiftBox[] {
   const gifts = [
-    { wrap: 0xd0123a, ribbon: 0xffd56a },
-    { wrap: 0x2f6bff, ribbon: 0xfff4e4 },
-    { wrap: 0x1fa85a, ribbon: 0xff4d6a },
+    { id: "christmas", wrap: 0xd0123a, ribbon: 0xffd56a },
+    { id: "round", wrap: 0x2f6bff, ribbon: 0xfff4e4 },
+    { id: "story", wrap: 0x1fa85a, ribbon: 0xff4d6a },
   ];
   const specs = [
     { x: -0.55, z: 0.72, w: 0.38, h: 0.28, d: 0.32 },
     { x: 0.58, z: 0.62, w: 0.32, h: 0.24, d: 0.28 },
     { x: 0.08, z: 0.95, w: 0.24, h: 0.18, d: 0.22 },
   ];
-  specs.forEach((spec, index) => {
+  const sparkDirs = [
+    [-0.7, 0.9, 0.25],
+    [0.65, 1, -0.15],
+    [-0.15, 1.15, 0.45],
+    [0.35, 0.75, -0.55],
+    [-0.55, 0.7, -0.35],
+    [0.8, 0.85, 0.3],
+  ];
+  return specs.map((spec, index) => {
     const wrap = new THREE.MeshStandardMaterial({ color: gifts[index].wrap, roughness: 0.55 });
     const ribbon = new THREE.MeshStandardMaterial({ color: gifts[index].ribbon, roughness: 0.4, metalness: 0.08 });
     const bowMat = new THREE.MeshStandardMaterial({ color: 0xffe14a, roughness: 0.35, metalness: 0.2, emissive: 0xffc107, emissiveIntensity: 0.25 });
-    const box = new THREE.Mesh(new THREE.BoxGeometry(spec.w, spec.h, spec.d), wrap);
-    const bandA = new THREE.Mesh(new THREE.BoxGeometry(spec.w * 0.14, spec.h + 0.012, spec.d + 0.012), ribbon);
-    const bandB = new THREE.Mesh(new THREE.BoxGeometry(spec.w + 0.012, spec.h + 0.012, spec.d * 0.14), ribbon);
+    const bodyH = spec.h * 0.74;
+    const lidH = spec.h - bodyH;
+    const body = new THREE.Mesh(new THREE.BoxGeometry(spec.w, bodyH, spec.d), wrap);
+    body.position.y = bodyH / 2;
+    const bandA = new THREE.Mesh(new THREE.BoxGeometry(spec.w * 0.14, bodyH + 0.004, spec.d + 0.012), ribbon);
+    bandA.position.y = bodyH / 2;
+    const bandB = new THREE.Mesh(new THREE.BoxGeometry(spec.w + 0.012, bodyH + 0.004, spec.d * 0.14), ribbon);
+    bandB.position.y = bodyH / 2;
+    const lid = new THREE.Group();
+    lid.position.set(-spec.w / 2, bodyH, 0);
+    const lidBox = new THREE.Mesh(new THREE.BoxGeometry(spec.w, lidH, spec.d), wrap);
+    lidBox.position.set(spec.w / 2, lidH / 2, 0);
+    const lidBand = new THREE.Mesh(new THREE.BoxGeometry(spec.w + 0.012, lidH + 0.008, spec.d * 0.14), ribbon);
+    lidBand.position.set(spec.w / 2, lidH / 2, 0);
     const bow = new THREE.Mesh(new THREE.SphereGeometry(spec.w * 0.09, 8, 6), bowMat);
-    bow.position.y = spec.h * 0.5;
-    const gift = new THREE.Group();
-    gift.add(box, bandA, bandB, bow);
-    gift.position.set(spec.x, spec.h / 2, spec.z);
-    gift.rotation.y = index * 0.4;
-    pivot.add(gift);
+    bow.position.set(spec.w / 2, lidH + spec.w * 0.04, 0);
+    lid.add(lidBox, lidBand, bow);
+    const sparks = sparkDirs.map((dir) => {
+      const material = new THREE.MeshStandardMaterial({
+        color: 0xfff6d0,
+        emissive: 0xf0c56a,
+        emissiveIntensity: 0.8,
+        transparent: true,
+        opacity: 0,
+        depthWrite: false,
+      });
+      const mesh = new THREE.Mesh(new THREE.SphereGeometry(spec.w * 0.035, 6, 6), material);
+      mesh.scale.setScalar(0.001);
+      mesh.position.y = bodyH;
+      return { mesh, dir: new THREE.Vector3(dir[0], dir[1], dir[2]).normalize() };
+    });
+    const shake = new THREE.Group();
+    shake.add(body, bandA, bandB, lid, ...sparks.map((spark) => spark.mesh));
+    const root = new THREE.Group();
+    root.add(shake);
+    root.position.set(spec.x, 0, spec.z);
+    root.rotation.y = index * 0.4;
+    const id = interactive ? gifts[index].id : "";
+    if (id) {
+      root.traverse((child) => {
+        child.userData.id = id;
+      });
+    }
+    pivot.add(root);
+    return { id, root, shake, lid, sparks, opened: false, playing: false, started: 0, onDone: null };
   });
 }
 

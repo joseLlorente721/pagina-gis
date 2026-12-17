@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { createTreeView } from "../lib/createTree";
 import type { SceneProps } from "../lib/types";
 
-export default function TreeScene({ ornaments, sceneLabel, onPick, onReady }: SceneProps) {
+export default function TreeScene({ ornaments, sceneLabel, interactiveGifts, onPick, onReady }: SceneProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const labelRef = useRef<HTMLParagraphElement>(null);
   const onPickRef = useRef(onPick);
@@ -38,6 +38,7 @@ export default function TreeScene({ ornaments, sceneLabel, onPick, onReady }: Sc
         view = createTreeView(canvas, {
           ornaments,
           antialias,
+          interactiveGifts,
           label: labelRef.current,
           onPick(id) {
             onPickRef.current(id);
@@ -73,7 +74,7 @@ export default function TreeScene({ ornaments, sceneLabel, onPick, onReady }: Sc
     };
     // The scene is built once per ornament layout. Letter text does not need a new WebGL context.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ornamentKey]);
+  }, [ornamentKey, interactiveGifts]);
 
   return (
     <div className="tree">

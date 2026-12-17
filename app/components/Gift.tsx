@@ -488,6 +488,26 @@ export default function Gift({
     setFloorId(id);
   }
 
+  function beginGift(id: string) {
+    const gift = floorGifts.find((item) => item.id === id);
+    if (!gift) return;
+    const shut = !(storagePrefix === "tree" && admin && !asHer) && gift.opens > todayInBogota();
+    const show = () => {
+      if (gift.ornamentId) void open(gift.ornamentId);
+      else openFloor(gift.id);
+    };
+    if (shut) {
+      show();
+      return;
+    }
+    const view = treeRef.current;
+    if (!view) {
+      show();
+      return;
+    }
+    view.openGift(id, show);
+  }
+
   function turn(delta: number) {
     const list = ornaments.filter((item) => item.kind !== "star" && !treeGiftIds.has(item.id));
     const view = treeRef.current;
@@ -619,9 +639,10 @@ export default function Gift({
           <Scene
             ornaments={ornaments}
             sceneLabel={catalog.sceneLabel}
+            interactiveGifts={storagePrefix === "tree"}
             onPick={(id) => {
-              if (storagePrefix === "tree" && id === "star") {
-                openFloor("christmas");
+              if (storagePrefix === "tree" && (id === "star" || floorGifts.some((gift) => gift.id === id))) {
+                beginGift(id === "star" ? "christmas" : id);
                 return;
               }
               void open(id);

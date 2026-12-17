@@ -62,6 +62,7 @@ export interface SceneView {
   setCurrent: (id: string) => void;
   setOpened: (ids: Set<string>) => void;
   setStarReady: (ready: boolean) => void;
+  openGift: (id: string, done: () => void) => void;
   starClientPosition: () => { x: number; y: number };
   dispose: () => void;
 }
@@ -69,6 +70,7 @@ export interface SceneView {
 export interface SceneProps {
   ornaments: Ornament[];
   sceneLabel?: string;
+  interactiveGifts?: boolean;
   onPick: (id: string) => void;
   onReady: (view: SceneView | null) => void;
 }

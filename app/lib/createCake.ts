@@ -317,6 +317,9 @@ export function createCakeView(canvas: HTMLCanvasElement, options: CakeOptions):
     setStarReady(ready) {
       starReady = ready;
     },
+    openGift(_id, done) {
+      done();
+    },
     starClientPosition() {
       wishFlame.getWorldPosition(world);
       world.project(camera);
