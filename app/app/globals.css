@@ -872,6 +872,8 @@ button.menu-card.is-locked:disabled {
   border-radius: 5px;
   background: #f4e7c4;
   box-shadow: 0 8px 14px rgba(0, 0, 0, 0.22);
+  transform-origin: left bottom;
+  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .floor-gift.is-large .floor-lid {
@@ -945,7 +947,73 @@ button.menu-card.is-locked:disabled {
   text-align: center;
 }
 
-.kind-coupon .coupon-ticket {
+.floor-gift.is-opening {
+  animation: floor-shake 0.42s ease;
+}
+
+.floor-gift.is-opening .floor-lid {
+  transform: translateY(-8px) rotate(-28deg);
+}
+
+.floor-gift.is-large.is-opening .floor-lid {
+  transform: translateY(-14px) rotate(-34deg);
+}
+
+.floor-spark {
+  position: absolute;
+  left: 50%;
+  top: 34%;
+  width: 7px;
+  height: 7px;
+  margin: -3px 0 0 -3px;
+  border-radius: 50%;
+  background: #fff6d0;
+  box-shadow: 0 0 8px #f0c56a;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.floor-gift.is-opening .floor-spark {
+  animation: floor-spark 0.7s ease-out forwards;
+}
+
+@keyframes floor-shake {
+  0% {
+    transform: translateX(0) rotate(0);
+  }
+  20% {
+    transform: translateX(-6px) rotate(-3deg);
+  }
+  40% {
+    transform: translateX(6px) rotate(3deg);
+  }
+  60% {
+    transform: translateX(-4px) rotate(-2deg);
+  }
+  80% {
+    transform: translateX(3px) rotate(1.5deg);
+  }
+  100% {
+    transform: translateX(0) rotate(0);
+  }
+}
+
+@keyframes floor-spark {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.3);
+  }
+  25% {
+    opacity: 1;
+    transform: translate(calc(var(--sx) * 0.45), calc(var(--sy) * 0.45)) scale(1.2);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--sx), var(--sy)) scale(0.5);
+  }
+}
+
+.coupon-ticket {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -957,7 +1025,7 @@ button.menu-card.is-locked:disabled {
   background: rgba(255, 255, 255, 0.45);
 }
 
-.kind-coupon .coupon-ticket p {
+.coupon-ticket p {
   margin: 0;
   font-size: 22px;
 }
@@ -2495,6 +2563,8 @@ textarea {
   .present-note,
   .unwrap,
   .unwrap-lid,
+  .floor-gift.is-opening,
+  .floor-spark,
   .unwrap-note {
     animation: none;
     transition: none;

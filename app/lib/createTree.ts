@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { treeGiftIds } from "./floor-gifts";
 import type { Ornament, SceneView } from "./types";
 
 interface TreeOptions {
@@ -177,7 +178,7 @@ export function createTreeView(canvas: HTMLCanvasElement, options: TreeOptions):
   const entries: TreeEntry[] = [];
 
   ornaments
-    .filter((ornament) => ornament.kind !== "star")
+    .filter((ornament) => ornament.kind !== "star" && !treeGiftIds.has(ornament.id))
     .forEach((ornament, index, list) => {
       const t = list.length === 1 ? 0.5 : index / (list.length - 1);
       const angle = index * 2.399963;

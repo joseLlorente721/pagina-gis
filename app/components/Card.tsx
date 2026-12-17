@@ -285,6 +285,13 @@ function OpenRound({
           {saved ? <span className="saved">Guardado en este teléfono.</span> : null}
         </div>
       </form>
+      <div className="coupon-ticket">
+        <p>Vale por una cita. El día, la hora y el plan los eliges tú.</p>
+        <button type="button" className="solid" onClick={() => void onSave("coupon-date", "cobrado")} disabled={answers["coupon-date"] === "cobrado"}>
+          {answers["coupon-date"] === "cobrado" ? "Cobrado" : "Cobrarlo"}
+        </button>
+      </div>
+      {answers["coupon-date"] === "cobrado" ? <p className="note">Cuando quieras. El día lo eliges tú.</p> : null}
       {nav}
     </article>
   );

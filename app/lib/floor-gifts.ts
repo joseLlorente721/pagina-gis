@@ -1,40 +1,34 @@
 export type FloorGift = {
   id: string;
+  ornamentId?: string;
   opens: string;
   size: "small" | "large";
   tone: "berry" | "pine" | "gold";
   label: string;
-  kicker: string;
-  title: string;
-  kind: "coupon" | "note" | "unwrap";
-  paragraphs: string[];
+  kicker?: string;
+  title?: string;
+  kind: "tree" | "unwrap";
+  paragraphs?: string[];
 };
 
 export const floorGifts: FloorGift[] = [
   {
-    id: "date",
+    id: "round",
+    ornamentId: "round",
     opens: "2026-12-18",
     size: "small",
     tone: "berry",
     label: "18",
-    kicker: "Un cupón",
-    title: "Una cita",
-    kind: "coupon",
-    paragraphs: [
-      "Este cupón vale una cita. El día, la hora y el plan los eliges tú.",
-      "Lo puedes cobrar cuando quieras.",
-    ],
+    kind: "tree",
   },
   {
-    id: "detail",
+    id: "story",
+    ornamentId: "story",
     opens: "2026-12-21",
     size: "small",
     tone: "pine",
     label: "21",
-    kicker: "Debajo del árbol",
-    title: "Un detalle",
-    kind: "note",
-    paragraphs: ["Un abrazo largo, de esos que no se sueltan pronto. Es tuyo cuando lo pidas."],
+    kind: "tree",
   },
   {
     id: "christmas",
@@ -54,3 +48,5 @@ export const floorGifts: FloorGift[] = [
     ],
   },
 ];
+
+export const treeGiftIds = new Set(floorGifts.map((gift) => gift.ornamentId).filter((id): id is string => Boolean(id)));

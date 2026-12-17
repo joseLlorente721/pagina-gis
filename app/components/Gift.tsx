@@ -7,7 +7,7 @@ import CardBot from "./CardBot";
 import FloorPresents from "./FloorPresents";
 import TreeScene from "./TreeScene";
 import { openDateFor, spanishDate, todayInBogota } from "../lib/calendar";
-import { floorGifts } from "../lib/floor-gifts";
+import { floorGifts, treeGiftIds } from "../lib/floor-gifts";
 import { tree } from "../lib/content";
 import type { Answers, GiftContent, Ornament, SceneProps, SceneView } from "../lib/types";
 
@@ -141,7 +141,9 @@ export default function Gift({
   const openedRef = useRef(new Set<string>());
   const indexRef = useRef(-1);
   const moveRef = useRef<(delta: number) => void>(() => {});
+  const turnRef = useRef<(delta: number) => void>(() => {});
   const closeRef = useRef<() => void>(() => {});
+  const browseRef = useRef(-1);
 
   const [opened, setOpened] = useState(() => new Set<string>());
   const [preview, setPreview] = useState(() => new Set<string>());
@@ -309,6 +311,10 @@ export default function Gift({
       const tag = document.activeElement && document.activeElement.tagName;
       if (tag === "TEXTAREA" || tag === "INPUT") return;
       event.preventDefault();
+      if (indexRef.current < 0) {
+        turnRef.current(event.key === "ArrowRight" ? 1 : -1);
+        return;
+      }
       moveRef.current(event.key === "ArrowRight" ? 1 : -1);
     };
     window.addEventListener("keydown", onKey);
@@ -473,9 +479,29 @@ export default function Gift({
       setFloorId("");
       return;
     }
+    const gift = floorGifts.find((item) => item.id === id);
+    if (gift?.ornamentId) {
+      void open(gift.ornamentId);
+      return;
+    }
     closeCard();
     setFloorId(id);
   }
+
+  function turn(delta: number) {
+    const list = ornaments.filter((item) => item.kind !== "star" && !treeGiftIds.has(item.id));
+    const view = treeRef.current;
+    if (!list.length || !view) return;
+    const cursor =
+      browseRef.current < 0
+        ? delta > 0
+          ? 0
+          : list.length - 1
+        : (browseRef.current + delta + list.length) % list.length;
+    browseRef.current = cursor;
+    view.face(list[cursor].id, true);
+  }
+  turnRef.current = turn;
 
   async function move(delta: number) {
     if (openingRef.current || ornaments.length === 0) return;
@@ -607,14 +633,14 @@ export default function Gift({
           />
           {!ornament && !floorId ? (
             <div className={storagePrefix === "tree" ? "wander is-raised" : "wander"}>
-              <button type="button" aria-label={`${noun.charAt(0).toUpperCase()}${noun.slice(1)} anterior`} onClick={() => move(-1)}>
+              <button type="button" aria-label={`${noun.charAt(0).toUpperCase()}${noun.slice(1)} anterior`} onClick={() => turn(-1)}>
                 <ArrowMark dir="left" />
               </button>
               <div className="wander-copy">
                 <p>{progress}</p>
                 <p className="keyhint">{catalog.hint}</p>
               </div>
-              <button type="button" aria-label={`Siguiente ${noun}`} onClick={() => move(1)}>
+              <button type="button" aria-label={`Siguiente ${noun}`} onClick={() => turn(1)}>
                 <ArrowMark dir="right" />
               </button>
             </div>
@@ -622,21 +648,9 @@ export default function Gift({
           {storagePrefix === "tree" ? (
             <FloorPresents
               gifts={floorGifts}
-              activeId={floorId}
+              activeId={floorId || ornament?.id || ""}
               locked={(gift) => !freePass && gift.opens > todayInBogota()}
-              redeemed={answers["coupon-date"] === "cobrado"}
               onOpen={openFloor}
-              onRedeem={() => {
-                const next = { ...answers, "coupon-date": "cobrado" };
-                setAnswers(next);
-                localStorage.setItem(answersKey, JSON.stringify(next));
-                void fetch("/api/letters", {
-                  method: "POST",
-                  cache: "no-store",
-                  headers: { "content-type": "application/json" },
-                  body: JSON.stringify({ id: "coupon-date", value: "cobrado" }),
-                });
-              }}
             />
           ) : null}
         </div>
@@ -691,7 +705,7 @@ export default function Gift({
             </div>
           </div>
         ) : null}
-        {storagePrefix === "tree" && composerOpen ? (
+        {storagePrefix === "tree" && admin && !asHer && composerOpen ? (
           <div className="card-layer">
             <div className="card-sheet">
               <button type="button" className="card-close" aria-label="Cerrar" onClick={() => setComposerOpen(false)}>
@@ -703,7 +717,7 @@ export default function Gift({
             </div>
           </div>
         ) : null}
-        {storagePrefix === "tree" ? (
+        {storagePrefix === "tree" && admin && !asHer ? (
           <button type="button" className="bot-link" onClick={() => setComposerOpen(true)}>
             Nueva bola
           </button>
